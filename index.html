@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hairstyle A&M" />
+  <title>Hairstyle A&amp;M — Loajalkort</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --surface-2: #1d2028;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-border: rgba(212, 175, 55, 0.35);
+      --text: #f5f6f8;
+      --muted: #9aa1b2;
+      --border: rgba(255, 255, 255, 0.09);
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1b1e26 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      color: var(--gold);
+      letter-spacing: 0.4px;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:hover { opacity: 0.92; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e0be4a, #b88c1e);
+      color: #111;
+    }
+
+    .btn-dark {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #08130c;
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #161004;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mode-switch button {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .mode-switch button.active {
+      background: var(--gold);
+      color: #111;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .wallet-card {
+      background: linear-gradient(145deg, #1b1811 0%, #12141a 55%, #1d190e 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .wallet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stamp-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px dashed rgba(212, 175, 55, 0.35);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stamp-slot.filled {
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .stamp-slot.tenth {
+      border-style: solid;
+      border-color: var(--gold);
+    }
+
+    .discount-box {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+      display: none;
+    }
+
+    .discount-box.show { display: block; }
+
+    .code-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .code-pill {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: #0d0e12;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    .stat-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .customer-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .customer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .customer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tabs button.active {
+      background: var(--gold);
+      color: #111;
+    }
+
+    .qr-box {
+      background: #fff;
+      color: #111;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-block;
+      margin: 10px 0;
+    }
+
+    .msg {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--gold);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 id="hdrTitle">Hairstyle A&amp;M</h1>
+        <p id="hdrAddress">Storgatan 65a, Sundsvall</p>
+      </div>
+      <div class="controls-row">
+        <select id="langSelect" aria-label="Language">
+          <option value="sv">🇸🇪 Svenska</option>
+          <option value="ar">🇸🇦 العربية</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="de">🇩🇪 Deutsch</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="mode-switch">
+      <button id="btnCustomerMode" class="active" onclick="switchMode('customer')">Kundläge</button>
+      <button id="btnOwnerMode" onclick="switchMode('owner')">Ägarläge</button>
+    </div>
+
+    <!-- CUSTOMER VIEW -->
+    <section id="customerView">
+      <div class="card">
+        <h2 id="openCardTitle" style="margin-bottom: 10px;">Öppna ditt stämpelkort</h2>
+        <div class="grid-2">
+          <input type="text" id="lookupInput" placeholder="Telefonnummer eller e-postadress" />
+          <button class="btn-gold" id="btnLookup" onclick="lookupCustomer()">Visa mitt kort</button>
+        </div>
+        <div id="lookupStatus" class="msg"></div>
+      </div>
+
+      <div class="wallet-card" id="walletCard">
+        <div class="wallet-header">
+          <div>
+            <div id="walletSalonName" style="font-weight:700; color:var(--gold); font-size:1.1rem;">Hairstyle A&amp;M</div>
+            <div id="walletAddress" style="font-size:0.84rem; color:var(--muted);">Storgatan 65a, Sundsvall</div>
+          </div>
+          <span class="badge" id="walletCounter">0 / 10</span>
+        </div>
+
+        <div style="margin-bottom:10px; font-size:0.9rem;">
+          <strong id="walletHolderName">—</strong> • <span id="walletHolderContact">—</span>
+        </div>
+
+        <div class="stamps-grid" id="stampsGrid"></div>
+
+        <div class="discount-box" id="discountBox">
+          <strong id="discountUnlockedText">Din 50% rabattkod är upplåst!</strong>
+          <div class="code-line">
+            <span class="code-pill" id="discountCodeValue">A&amp;M50-0000</span>
+            <span class="badge" id="discountStatusBadge">Giltig</span>
+            <button class="btn-dark" id="btnCopyCode" onclick="copyDiscountCode()">Kopiera</button>
+          </div>
+          <p id="discountHintText" style="font-size:0.84rem; color:var(--muted); margin-top:8px;">
+            Visa denna kod i kassan vid betalning för att få 50% rabatt.
+          </p>
+        </div>
+
+        <p id="readonlyNote" style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+          Stämplar registreras endast av frisören i salongen.
+        </p>
+
+        <div class="controls-row">
+          <a id="bookingLinkBtn" href="https://www.bokadirekt.se/portal/hairstyle-a&m/20740" target="_blank" rel="noopener" style="text-decoration:none;">
+            <button type="button" class="btn-gold" id="btnBookNow">Boka tid nu (Bokadirekt)</button>
+          </a>
+          <a id="mapLinkBtn" href="https://www.google.com/maps/search/?api=1&query=Storgatan+65a,+Sundsvall" target="_blank" rel="noopener" style="text-decoration:none;">
+            <button type="button" class="btn-dark" id="btnMap">Hitta hit (Karta)</button>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="newCustomerTitle" style="margin-bottom:4px;">Ny kund? Skaffa kort gratis</h3>
+        <p id="newCustomerSub" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+          Samla 10 klippningar och få 50% rabatt på 10:e besöket.
+        </p>
+        <form onsubmit="registerCustomer(event)">
+          <div class="grid-2">
+            <div class="field">
+              <label id="lblFirstName">Förnamn *</label>
+              <input type="text" id="regFirstName" required />
+            </div>
+            <div class="field">
+              <label id="lblLastName">Efternamn *</label>
+              <input type="text" id="regLastName" required />
+            </div>
+            <div class="field">
+              <label id="lblPhone">Telefonnummer *</label>
+              <input type="tel" id="regPhone" required />
+            </div>
+            <div class="field">
+              <label id="lblEmail">E-postadress *</label>
+              <input type="email" id="regEmail" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-gold" id="btnCreateCard">Skapa mitt digitala kort</button>
+          <div id="regStatus" class="msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- OWNER VIEW -->
+    <section id="ownerView" class="hidden">
+      <div class="card" id="pinGate">
+        <h2 id="pinTitle" style="margin-bottom:6px;">Ägarläge — Ange PIN-kod</h2>
+        <p id="pinDesc" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+          Standard-PIN vid första start: 1234 (kan ändras i Inställningar).
+        </p>
+        <div class="controls-row">
+          <input type="password" id="pinInput" placeholder="PIN" maxlength="10" style="max-width:160px;" />
+          <button class="btn-gold" id="btnUnlock" onclick="unlockOwner()">Lås upp Ägarpanel</button>
+        </div>
+        <div id="pinError" class="msg" style="color:#fca5a5;"></div>
+      </div>
+
+      <div id="ownerPanel" class="hidden">
+        <div class="tabs">
+          <button class="active" id="tabCustomers" onclick="switchOwnerTab('customers')">Kunder &amp; Stämplar</button>
+          <button class="btn-dark" id="tabSettings" onclick="switchOwnerTab('settings')">Inställningar &amp; Backup</button>
+          <button class="btn-dark" id="tabQr" onclick="switchOwnerTab('qr')">Kassa-QR &amp; App-guide</button>
+          <button class="btn-danger" id="btnLock" onclick="lockOwner()">Lås</button>
+        </div>
+
+        <!-- TAB 1: CUSTOMERS -->
+        <div id="ownerTabCustomers">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <strong id="statTotal">0</strong>
+              <span id="statTotalLbl">Totalt antal kunder</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statReady">0</strong>
+              <span id="statReadyLbl">Redo för 50% rabatt (10/10)</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statRemind">0</strong>
+              <span id="statRemindLbl">Dags för påminnelse (14+ dgr)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <input type="text" id="ownerSearch" placeholder="Sök namn, telefon, e-post eller kod..." oninput="renderOwnerCustomers()" />
+              <button class="btn-gold" id="btnToggleAddForm" onclick="toggleOwnerAddForm()">+ Lägg till ny kund</button>
+            </div>
+
+            <div class="controls-row" style="margin-bottom:12px;">
+              <button class="btn-dark" id="filterAll" onclick="setFilter('all')">Alla kunder</button>
+              <button class="btn-dark" id="filterReady" onclick="setFilter('ready')">50% rabatt redo (10/10)</button>
+              <button class="btn-dark" id="filterRemind" onclick="setFilter('remind')">Påminnelse (14+ dagar)</button>
+            </div>
+
+            <form id="ownerAddForm" class="card hidden" style="background:var(--surface-2); margin-bottom:14px;" onsubmit="ownerSaveCustomer(event)">
+              <h3 id="ownerFormTitle" style="margin-bottom:10px;">Lägg till ny kund</h3>
+              <input type="hidden" id="editCustomerId" />
+              <div class="grid-2">
+                <div class="field">
+                  <label>Förnamn *</label>
+                  <input type="text" id="ownFirstName" required />
+                </div>
+                <div class="field">
+                  <label>Efternamn *</label>
+                  <input type="text" id="ownLastName" required />
+                </div>
+                <div class="field">
+                  <label>Telefonnummer *</label>
+                  <input type="tel" id="ownPhone" required />
+                </div>
+                <div class="field">
+                  <label>E-postadress *</label>
+                  <input type="email" id="ownEmail" required />
+                </div>
+              </div>
+              <div class="field">
+                <label style="flex-direction:row; align-items:center; gap:8px; display:flex; color:var(--text);">
+                  <input type="checkbox" id="ownInitialStamp" checked style="width:auto;" />
+                  <span>Registrera dagens klippning direkt (1 stämpel)</span>
+                </label>
+              </div>
+              <div class="controls-row">
+                <button type="submit" class="btn-gold">Spara</button>
+                <button type="button" class="btn-dark" onclick="closeOwnerForm()">Avbryt</button>
+              </div>
+            </form>
+
+            <div id="customersList"></div>
+          </div>
+
+          <div class="card" id="reminderBox">
+            <h3 style="margin-bottom:6px;">Skicka bokningspåminnelse</h3>
+            <p id="reminderTarget" style="font-size:0.86rem; color:var(--gold); margin-bottom:8px;">—</p>
+            <textarea id="reminderText" rows="4" style="width:100%; margin-bottom:10px;"></textarea>
+            <div class="controls-row">
+              <button class="btn-dark" onclick="copyReminderText()">Kopiera</button>
+              <button class="btn-success" onclick="sendReminderWhatsApp()">Skicka via WhatsApp</button>
+              <button class="btn-gold" onclick="sendReminderEmail()">Skicka via E-post</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SETTINGS & BACKUP -->
+        <div id="ownerTabSettings" class="hidden">
+          <div class="card">
+            <h3 style="margin-bottom:12px;">Salongsinställningar &amp; Regler</h3>
+            <div class="grid-2">
+              <div class="field">
+                <label>Salongens namn</label>
+                <input type="text" id="setSalonName" />
+              </div>
+              <div class="field">
+                <label>Salongens adress</label>
+                <input type="text" id="setAddress" />
+              </div>
+              <div class="field">
+                <label>Bokningslänk (Bokadirekt)</label>
+                <input type="url" id="setBookingUrl" />
+              </div>
+              <div class="field">
+                <label>Antal klippningar</label>
+                <input type="number" id="setTargetStamps" min="2" max="50" />
+              </div>
+              <div class="field">
+                <label>Rabatt på 10:e (%)</label>
+                <input type="number" id="setDiscountPct" min="5" max="100" />
+              </div>
+              <div class="field">
+                <label>Ägar-PIN</label>
+                <input type="text" id="setOwnerPin" />
+              </div>
+            </div>
+            <button class="btn-gold" onclick="saveSettings()">Spara inställningar</button>
+            <div id="settingsStatus" class="msg"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:8px;">Säkerhetskopia (Backup)</h3>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+              Dina kunduppgifter sparas automatiskt i enheten. Ladda ner en JSON-säkerhetskopia regelbundet.
+            </p>
+            <div class="controls-row">
+              <button class="btn-gold" onclick="exportBackup()">Ladda ner säkerhetskopia (JSON)</button>
+              <label class="btn-dark" style="cursor:pointer; display:inline-block; padding:10px 14px; border-radius:10px;">
+                Återställ från säkerhetskopia (JSON)
+                <input type="file" accept=".json,application/json" onchange="importBackup(event)" style="display:none;" />
+              </label>
+            </div>
+            <div id="storageInfo" class="msg"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: QR & GUIDE -->
+        <div id="ownerTabQr" class="hidden">
+          <div class="card">
+            <h3>Kassa-skylt — Hairstyle A&amp;M</h3>
+            <p style="font-size:0.88rem; color:var(--muted);">
+              Be kunden skanna QR-koden för att öppna eller skapa sitt stämpelkort • Storgatan 65a, Sundsvall
+            </p>
+            <div class="qr-box">
+              <img id="qrImage" alt="QR Code" width="180" height="180" />
+            </div>
+            <p id="qrUrlText" style="font-size:0.82rem; color:var(--muted); word-break:break-all;"></p>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:8px;">Så installerar ni appen på iPhone &amp; Android</h3>
+            <p style="font-size:0.88rem; margin-bottom:6px;"><strong>iPhone (Safari):</strong> Tryck på Dela-ikonen ⬆️ och välj "Lägg till på hemskärmen".</p>
+            <p style="font-size:0.88rem;"><strong>Android (Chrome):</strong> Tryck på menyn (⋮) och välj "Installera app" eller "Lägg till på startskärmen".</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hairstyle_am_loyalty_v1";
+
+    const defaultState = {
+      lang: "sv",
+      ownerUnlocked: false,
+      currentFilter: "all",
+      selectedCustomerId: null,
+      activeReminderCustomerId: null,
+      settings: {
+        salonName: "Hairstyle A&M",
+        address: "Storgatan 65a, Sundsvall",
+        bookingUrl: "https://www.bokadirekt.se/portal/hairstyle-a&m/20740",
+        targetStamps: 10,
+        discountPct: 50,
+        ownerPin: "1234"
+      },
+      customers: []
+    };
+
+    const i18n = {
+      sv: {
+        dir: "ltr",
+        customerMode: "Kundläge",
+        ownerMode: "Ägarläge",
+        openCardTitle: "Öppna ditt stämpelkort",
+        lookupPlaceholder: "Telefonnummer eller e-postadress",
+        showCard: "Visa mitt kort",
+        newCustomerTitle: "Ny kund? Skaffa kort gratis",
+        newCustomerSub: "Samla klippningar och få rabatt på det 10:e besöket.",
+        firstName: "Förnamn *",
+        lastName: "Efternamn *",
+        phone: "Telefonnummer *",
+        email: "E-postadress *",
+        createCard: "Skapa mitt digitala kort",
+        readonlyNote: "Stämplar registreras endast av frisören i salongen.",
+        bookNow: "Boka tid nu (Bokadirekt)",
+        mapBtn: "Hitta hit (Karta)",
+        valid: "Giltig",
+        used: "Förbrukad",
+        copy: "Kopiera",
+        copied: "Kopierat!"
+      },
+      ar: {
+        dir: "rtl",
+        customerMode: "وضع الزبون",
+        ownerMode: "وضع المالك",
+        openCardTitle: "افتح بطاقة الولاء الخاصة بك",
+        lookupPlaceholder: "رقم الهاتف أو البريد الإلكتروني",
+        showCard: "عرض بطاقتي",
+        newCustomerTitle: "زبون جديد؟ احصل على بطاقتك مجاناً",
+        newCustomerSub: "اجمع 10 حلاقات واحصل على خصم 50% في الزيارة العاشرة.",
+        firstName: "الاسم الأول *",
+        lastName: "الاسم الثاني *",
+        phone: "رقم الهاتف *",
+        email: "البريد الإلكتروني *",
+        createCard: "إنشاء بطاقتي الرقمية",
+        readonlyNote: "تُضاف الأختام بواسطة الحلاق في الصالون فقط.",
+        bookNow: "احجز موعدك الآن (Bokadirekt)",
+        mapBtn: "الموقع على الخريطة",
+        valid: "صالحة للاستخدام",
+        used: "مستخدمة",
+        copy: "نسخ",
+        copied: "تم النسخ!"
+      },
+      en: {
+        dir: "ltr",
+        customerMode: "Customer Mode",
+        ownerMode: "Owner Mode",
+        openCardTitle: "Open your stamp card",
+        lookupPlaceholder: "Phone number or email address",
+        showCard: "Show my card",
+        newCustomerTitle: "New customer? Get a free card",
+        newCustomerSub: "Collect 10 haircuts and get 50% off on your 10th visit.",
+        firstName: "First name *",
+        lastName: "Last name *",
+        phone: "Phone number *",
+        email: "Email address *",
+        createCard: "Create my digital card",
+        readonlyNote: "Stamps are added only by the barber in the salon.",
+        bookNow: "Book now (Bokadirekt)",
+        mapBtn: "Find us (Map)",
+        valid: "Valid",
+        used: "Used",
+        copy: "Copy",
+        copied: "Copied!"
+      },
+      de: {
+        dir: "ltr",
+        customerMode: "Kundenmodus",
+        ownerMode: "Inhabermodus",
+        openCardTitle: "Stempelkarte öffnen",
+        lookupPlaceholder: "Telefonnummer oder E-Mail-Adresse",
+        showCard: "Meine Karte anzeigen",
+        newCustomerTitle: "Neukunde? Kostenlose Karte holen",
+        newCustomerSub: "10 Haarschnitte sammeln und beim 10. Besuch 50% Rabatt erhalten.",
+        firstName: "Vorname *",
+        lastName: "Nachname *",
+        phone: "Telefonnummer *",
+        email: "E-Mail-Adresse *",
+        createCard: "Digitale Karte erstellen",
+        readonlyNote: "Stempel werden nur vom Friseur im Salon vergeben.",
+        bookNow: "Jetzt buchen (Bokadirekt)",
+        mapBtn: "Standort (Karte)",
+        valid: "Gültig",
+        used: "Eingelöst",
+        copy: "Kopieren",
+        copied: "Kopiert!"
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+          customers: Array.isArray(parsed.customers) ? parsed.customers : []
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStorageInfo();
+    }
+
+    function generateDiscountCode() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `A&M50-${rand}`;
+    }
+
+    function normalizeContact(val) {
+      return (val || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function applyLanguage() {
+      const lang = state.lang || "sv";
+      const t = i18n[lang] || i18n.sv;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.getElementById("langSelect").value = lang;
+
+      document.getElementById("btnCustomerMode").textContent = t.customerMode;
+      document.getElementById("btnOwnerMode").textContent = t.ownerMode;
+      document.getElementById("openCardTitle").textContent = t.openCardTitle;
+      document.getElementById("lookupInput").placeholder = t.lookupPlaceholder;
+      document.getElementById("btnLookup").textContent = t.showCard;
+      document.getElementById("newCustomerTitle").textContent = t.newCustomerTitle;
+      document.getElementById("newCustomerSub").textContent = t.newCustomerSub;
+      document.getElementById("lblFirstName").textContent = t.firstName;
+      document.getElementById("lblLastName").textContent = t.lastName;
+      document.getElementById("lblPhone").textContent = t.phone;
+      document.getElementById("lblEmail").textContent = t.email;
+      document.getElementById("btnCreateCard").textContent = t.createCard;
+      document.getElementById("readonlyNote").textContent = t.readonlyNote;
+      document.getElementById("btnBookNow").textContent = t.bookNow;
+      document.getElementById("btnMap").textContent = t.mapBtn;
+      document.getElementById("btnCopyCode").textContent = t.copy;
+    }
+
+    function applySalonBranding() {
+      const s = state.settings;
+      document.getElementById("hdrTitle").textContent = s.salonName;
+      document.getElementById("hdrAddress").textContent = s.address;
+      document.getElementById("walletSalonName").textContent = s.salonName;
+      document.getElementById("walletAddress").textContent = s.address;
+      document.getElementById("bookingLinkBtn").href = s.bookingUrl;
+      document.getElementById("mapLinkBtn").href =
+        "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.address);
+
+      const pageUrl = window.location.href.startsWith("http") ? window.location.href : s.bookingUrl;
+      document.getElementById("qrImage").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(pageUrl);
+      document.getElementById("qrUrlText").textContent = pageUrl;
+    }
+
+    function switchMode(mode) {
+      const isOwner = mode === "owner";
+      document.getElementById("customerView").classList.toggle("hidden", isOwner);
+      document.getElementById("ownerView").classList.toggle("hidden", !isOwner);
+      document.getElementById("btnCustomerMode").classList.toggle("active", !isOwner);
+      document.getElementById("btnOwnerMode").classList.toggle("active", isOwner);
+
+      if (isOwner) {
+        syncOwnerLockView();
+      } else {
+        renderWalletCard();
+      }
+    }
+
+    function syncOwnerLockView() {
+      const unlocked = Boolean(state.ownerUnlocked);
+      document.getElementById("pinGate").classList.toggle("hidden", unlocked);
+      document.getElementById("ownerPanel").classList.toggle("hidden", !unlocked);
+      if (unlocked) {
+        loadSettingsIntoForm();
+        renderOwnerStats();
+        renderOwnerCustomers();
+        updateStorageInfo();
+      }
+    }
+
+    function unlockOwner() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === String(state.settings.ownerPin)) {
+        state.ownerUnlocked = true;
+        document.getElementById("pinError").textContent = "";
+        document.getElementById("pinInput").value = "";
+        saveState();
+        syncOwnerLockView();
+      } else {
+        document.getElementById("pinError").textContent = "Fel PIN-kod.";
+      }
+    }
+
+    function lockOwner() {
+      state.ownerUnlocked = false;
+      saveState();
+      syncOwnerLockView();
+    }
+
+    function switchOwnerTab(tab) {
+      document.getElementById("ownerTabCustomers").classList.toggle("hidden", tab !== "customers");
+      document.getElementById("ownerTabSettings").classList.toggle("hidden", tab !== "settings");
+      document.getElementById("ownerTabQr").classList.toggle("hidden", tab !== "qr");
+
+      document.getElementById("tabCustomers").className = tab === "customers" ? "active" : "btn-dark";
+      document.getElementById("tabSettings").className = tab === "settings" ? "active" : "btn-dark";
+      document.getElementById("tabQr").className = tab === "qr" ? "active" : "btn-dark";
+    }
+
+    function registerCustomer(e) {
+      e.preventDefault();
+      const firstName = document.getElementById("regFirstName").value.trim();
+      const lastName = document.getElementById("regLastName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+
+      const existing = state.customers.find(
+        c => normalizeContact(c.phone) === normalizeContact(phone) || normalizeContact(c.email) === normalizeContact(email)
+      );
+
+      if (existing) {
+        state.selectedCustomerId = existing.id;
+        saveState();
+        renderWalletCard();
+        document.getElementById("regStatus").textContent = "Kortet hittades och öppnades.";
+        return;
+      }
+
+      const customer = {
+        id: "HAM-" + Math.floor(1000 + Math.random() * 9000),
+        firstName,
+        lastName,
+        phone,
+        email,
+        stamps: 0,
+        discountCode: "",
+        discountUsed: false,
+        lastVisit: new Date().toISOString()
+      };
+
+      state.customers.unshift(customer);
+      state.selectedCustomerId = customer.id;
+      saveState();
+      e.target.reset();
+      renderWalletCard();
+      document.getElementById("regStatus").textContent = "Ditt digitala kort är skapat!";
+    }
+
+    function lookupCustomer() {
+      const q = normalizeContact(document.getElementById("lookupInput").value);
+      const found = state.customers.find(
+        c => normalizeContact(c.phone) === q || normalizeContact(c.email) === q
+      );
+      const statusEl = document.getElementById("lookupStatus");
+      if (!found) {
+        statusEl.textContent = "Ingen kund hittades med dessa uppgifter.";
+        return;
+      }
+      statusEl.textContent = "";
+      state.selectedCustomerId = found.id;
+      saveState();
+      renderWalletCard();
+    }
+
+    function renderWalletCard() {
+      const target = Number(state.settings.targetStamps) || 10;
+      const pct = Number(state.settings.discountPct) || 50;
+      const t = i18n[state.lang] || i18n.sv;
+      const customer = state.customers.find(c => c.id === state.selectedCustomerId) || state.customers[0] || null;
+
+      const stamps = customer ? Number(customer.stamps || 0) : 0;
+      document.getElementById("walletCounter").textContent = `${stamps} / ${target}`;
+      document.getElementById("walletHolderName").textContent = customer
+        ? `${customer.firstName} ${customer.lastName} (#${customer.id})`
+        : "—";
+      document.getElementById("walletHolderContact").textContent = customer
+        ? `${customer.phone} • ${customer.email}`
+        : "—";
+
+      const grid = document.getElementById("stampsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= target; i++) {
+        const filled = i <= stamps;
+        const isLast = i === target;
+        const slot = document.createElement("div");
+        slot.className = `stamp-slot ${filled ? "filled" : ""} ${isLast ? "tenth" : ""}`;
+        slot.innerHTML = isLast
+          ? `<span>${pct}%</span><small>#${i}</small>`
+          : `<span>${filled ? "✂️" : "•"}</span><small>#${i}</small>`;
+        grid.appendChild(slot);
+      }
+
+      const discBox = document.getElementById("discountBox");
+      const unlocked = Boolean(customer && stamps >= target && customer.discountCode);
+      discBox.classList.toggle("show", unlocked);
+      if (unlocked) {
+        document.getElementById("discountUnlockedText").textContent =
+          `Din ${pct}% rabattkod är upplåst!`;
+        document.getElementById("discountCodeValue").textContent = customer.discountCode;
+        document.getElementById("discountStatusBadge").textContent = customer.discountUsed ? t.used : t.valid;
+      }
+    }
+
+    function copyDiscountCode() {
+      const code = document.getElementById("discountCodeValue").textContent.trim();
+      const t = i18n[state.lang] || i18n.sv;
+      navigator.clipboard?.writeText(code);
+      const btn = document.getElementById("btnCopyCode");
+      btn.textContent = t.copied;
+      setTimeout(() => { btn.textContent = t.copy; }, 1400);
+    }
+
+    function toggleOwnerAddForm() {
+      document.getElementById("editCustomerId").value = "";
+      document.getElementById("ownerFormTitle").textContent = "Lägg till ny kund";
+      document.getElementById("ownFirstName").value = "";
+      document.getElementById("ownLastName").value = "";
+      document.getElementById("ownPhone").value = "";
+      document.getElementById("ownEmail").value = "";
+      document.getElementById("ownInitialStamp").checked = true;
+      document.getElementById("ownerAddForm").classList.remove("hidden");
+    }
+
+    function closeOwnerForm() {
+      document.getElementById("ownerAddForm").classList.add("hidden");
+    }
+
+    function editCustomer(id) {
+      const c = state.customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("editCustomerId").value = c.id;
+      document.getElementById("ownerFormTitle").textContent = "Redigera kund";
+      document.getElementById("ownFirstName").value = c.firstName;
+      document.getElementById("ownLastName").value = c.lastName;
+      document.getElementById("ownPhone").value = c.phone;
+      document.getElementById("ownEmail").value = c.email;
+      document.getElementById("ownInitialStamp").checked = false;
+      document.getElementById("ownerAddForm").classList.remove("hidden");
+    }
+
+    function ownerSaveCustomer(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editCustomerId").value;
+      const firstName = document.getElementById("ownFirstName").value.trim();
+      const lastName = document.getElementById("ownLastName").value.trim();
+      const phone = document.getElementById("ownPhone").value.trim();
+      const email = document.getElementById("ownEmail").value.trim();
+      const addInitial = document.getElementById("ownInitialStamp").checked;
+      const target = Number(state.settings.targetStamps) || 10;
+
+      if (editId) {
+        const c = state.customers.find(x => x.id === editId);
+        if (c) {
+          c.firstName = firstName;
+          c.lastName = lastName;
+          c.phone = phone;
+          c.email = email;
+        }
+      } else {
+        const stamps = addInitial ? 1 : 0;
+        const c = {
+          id: "HAM-" + Math.floor(1000 + Math.random() * 9000),
+          firstName,
+          lastName,
+          phone,
+          email,
+          stamps,
+          discountCode: stamps >= target ? generateDiscountCode() : "",
+          discountUsed: false,
+          lastVisit: new Date().toISOString()
+        };
+        state.customers.unshift(c);
+      }
+
+      saveState();
+      closeOwnerForm();
+      renderOwnerStats();
+      renderOwnerCustomers();
+      renderWalletCard();
+    }
+
+    function addStamp(id) {
+      const c = state.customers.find(x => x.id === id);
+      if (!c) return;
+      const target = Number(state.settings.targetStamps) || 10;
+      if (c.stamps < target) {
+        c.stamps += 1;
+        c.lastVisit = new Date().toISOString();
+        if (c.stamps >= target && !c.discountCode) {
+          c.discountCode = generateDiscountCode();
+          c.discountUsed = false;
+        }
+        saveState();
+        renderOwnerStats();
+        renderOwnerCustomers();
+        renderWalletCard();
+      }
+    }
+
+    function redeemDiscountAndReset(id) {
+      const c = state.customers.find(x => x.id === id);
+      if (!c) return;
+      c.stamps = 0;
+      c.discountCode = "";
+      c.discountUsed = false;
+      c.lastVisit = new Date().toISOString();
+      saveState();
+      renderOwnerStats();
+      renderOwnerCustomers();
+      renderWalletCard();
+    }
+
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter(x => x.id !== id);
+      if (state.selectedCustomerId === id) state.selectedCustomerId = null;
+      saveState();
+      renderOwnerStats();
+      renderOwnerCustomers();
+      renderWalletCard();
+    }
+
+    function daysSince(iso) {
+      if (!iso) return 0;
+      const diff = Date.now() - new Date(iso).getTime();
+      return Math.floor(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function setFilter(f) {
+      state.currentFilter = f;
+      renderOwnerCustomers();
+    }
+
+    function renderOwnerStats() {
+      const target = Number(state.settings.targetStamps) || 10;
+      const total = state.customers.length;
+      const ready = state.customers.filter(c => Number(c.stamps || 0) >= target).length;
+      const remind = state.customers.filter(c => daysSince(c.lastVisit) >= 14).length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statReady").textContent = ready;
+      document.getElementById("statRemind").textContent = remind;
+    }
+
+    function renderOwnerCustomers() {
+      const q = normalizeContact(document.getElementById("ownerSearch").value);
+      const target = Number(state.settings.targetStamps) || 10;
+      const pct = Number(state.settings.discountPct) || 50;
+
+      let list = state.customers.slice();
+      if (state.currentFilter === "ready") {
+        list = list.filter(c => Number(c.stamps || 0) >= target);
+      } else if (state.currentFilter === "remind") {
+        list = list.filter(c => daysSince(c.lastVisit) >= 14);
+      }
+
+      if (q) {
+        list = list.filter(c =>
+          normalizeContact(`${c.firstName} ${c.lastName}`).includes(q) ||
+          normalizeContact(c.phone).includes(q) ||
+          normalizeContact(c.email).includes(q) ||
+          normalizeContact(c.discountCode).includes(q)
+        );
+      }
+
+      const container = document.getElementById("customersList");
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Inga kunder matchar filtret.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(c => {
+        const isReady = Number(c.stamps || 0) >= target;
+        const d = daysSince(c.lastVisit);
+        return `
+          <div class="customer-item">
+            <div class="customer-top">
+              <div>
+                <strong>${c.firstName} ${c.lastName}</strong>
+                <div style="font-size:0.84rem; color:var(--muted);">${c.phone} • ${c.email}</div>
+              </div>
+              <div>
+                <span class="badge">${c.stamps} / ${target}</span>
+                <span class="badge">${d} dgr</span>
+              </div>
+            </div>
+            ${isReady ? `
+              <div style="font-size:0.86rem; color:var(--gold); margin-bottom:6px;">
+                ${pct}% Rabattkod: <strong>${c.discountCode}</strong> (${c.discountUsed ? "Förbrukad" : "Giltig"})
+              </div>
+            ` : ""}
+            <div class="customer-actions">
+              <button class="btn-gold" onclick="addStamp('${c.id}')">+1 Klippning</button>
+              ${isReady ? `<button class="btn-success" onclick="redeemDiscountAndReset('${c.id}')">Använd rabatt &amp; nollställ</button>` : ""}
+              <button class="btn-dark" onclick="prepareReminder('${c.id}')">Påminnelse</button>
+              <button class="btn-dark" onclick="editCustomer('${c.id}')">Redigera</button>
+              <button class="btn-danger" onclick="deleteCustomer('${c.id}')">Ta bort</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function prepareReminder(id) {
+      const c = state.customers.find(x => x.id === id);
+      if (!c) return;
+      state.activeReminderCustomerId = c.id;
+      document.getElementById("reminderTarget").textContent = `${c.firstName} ${c.lastName} (${c.phone} • ${c.email})`;
+      document.getElementById("reminderText").value =
+        `Hej ${c.firstName}! Dags för en ny klippning hos ${state.settings.salonName} (${state.settings.address}). Boka din tid här: ${state.settings.bookingUrl}`;
+    }
+
+    function copyReminderText() {
+      const txt = document.getElementById("reminderText").value;
+      navigator.clipboard?.writeText(txt);
+    }
+
+    function sendReminderWhatsApp() {
+      const c = state.customers.find(x => x.id === state.activeReminderCustomerId);
+      const phone = (c?.phone || "").replace(/[^0-9]/g, "");
+      const txt = encodeURIComponent(document.getElementById("reminderText").value);
+      window.open(`https://wa.me/${phone}?text=${txt}`, "_blank", "noopener");
+    }
+
+    function sendReminderEmail() {
+      const c = state.customers.find(x => x.id === state.activeReminderCustomerId);
+      const to = encodeURIComponent(c?.email || "");
+      const subject = encodeURIComponent(`Bokningspåminnelse — ${state.settings.salonName}`);
+      const body = encodeURIComponent(document.getElementById("reminderText").value);
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    function loadSettingsIntoForm() {
+      const s = state.settings;
+      document.getElementById("setSalonName").value = s.salonName;
+      document.getElementById("setAddress").value = s.address;
+      document.getElementById("setBookingUrl").value = s.bookingUrl;
+      document.getElementById("setTargetStamps").value = s.targetStamps;
+      document.getElementById("setDiscountPct").value = s.discountPct;
+      document.getElementById("setOwnerPin").value = s.ownerPin;
+    }
+
+    function saveSettings() {
+      state.settings.salonName = document.getElementById("setSalonName").value.trim() || "Hairstyle A&M";
+      state.settings.address = document.getElementById("setAddress").value.trim() || "Storgatan 65a, Sundsvall";
+      state.settings.bookingUrl = document.getElementById("setBookingUrl").value.trim() || "https://www.bokadirekt.se/portal/hairstyle-a&m/20740";
+      state.settings.targetStamps = Math.max(2, Number(document.getElementById("setTargetStamps").value) || 10);
+      state.settings.discountPct = Math.min(100, Math.max(1, Number(document.getElementById("setDiscountPct").value) || 50));
+      state.settings.ownerPin = document.getElementById("setOwnerPin").value.trim() || "1234";
+      saveState();
+      applySalonBranding();
+      renderWalletCard();
+      renderOwnerStats();
+      renderOwnerCustomers();
+      document.getElementById("settingsStatus").textContent = "Inställningar sparade!";
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hairstyle-am-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result));
+          if (Array.isArray(imported.customers)) {
+            state = {
+              ...structuredClone(defaultState),
+              ...imported,
+              settings: { ...defaultState.settings, ...(imported.settings || {}) }
+            };
+            saveState();
+            applyLanguage();
+            applySalonBranding();
+            renderWalletCard();
+            renderOwnerStats();
+            renderOwnerCustomers();
+            document.getElementById("settingsStatus").textContent = "Säkerhetskopia återställd!";
+          }
+        } catch (err) {
+          document.getElementById("settingsStatus").textContent = "Ogiltig JSON-fil.";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateStorageInfo() {
+      const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || ""]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const el = document.getElementById("storageInfo");
+      if (el) el.textContent = `Lokal lagring aktiv: ${kb} KB (${state.customers.length} kunder)`;
+    }
+
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      saveState();
+      applyLanguage();
+      renderWalletCard();
+    });
+
+    applyLanguage();
+    applySalonBranding();
+    renderWalletCard();
+    updateStorageInfo();
+  </script>
+</body>
+</html>
