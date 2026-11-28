@@ -8,6 +8,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hairstyle A&M" />
   <title>Hairstyle A&amp;M — Loajalkort</title>
+  <link rel="manifest" href="manifest.json">
+<script>
+if ('serviceWorker' in navigator) {
+window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+}
+</script>
   <style>
     :root {
       --bg: #0c0d10;
