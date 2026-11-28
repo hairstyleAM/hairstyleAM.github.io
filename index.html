@@ -64,6 +64,8 @@ margin-bottom: 16px;
 font-size: 1.3rem;
 color: var(--gold);
 letter-spacing: 0.4px;
+user-select: none;
+cursor: default;
 }
 
 .brand p {
@@ -130,27 +132,6 @@ color: #161004;
 background: rgba(239, 68, 68, 0.16);
 color: #fca5a5;
 border: 1px solid rgba(239, 68, 68, 0.35);
-}
-
-.mode-switch {
-display: flex;
-gap: 6px;
-background: var(--surface-2);
-padding: 4px;
-border-radius: 12px;
-border: 1px solid var(--border);
-margin-bottom: 16px;
-}
-
-.mode-switch button {
-flex: 1;
-background: transparent;
-color: var(--muted);
-}
-
-.mode-switch button.active {
-background: var(--gold);
-color: #111;
 }
 
 .card {
@@ -379,7 +360,7 @@ color: var(--gold);
 <div class="app-shell">
 <header class="topbar">
 <div class="brand">
-<h1 id="hdrTitle">Hairstyle A&amp;M</h1>
+<h1 id="hdrTitle" onclick="handleSecretTitleTap()">Hairstyle A&amp;M</h1>
 <p id="hdrAddress">Storgatan 65a, Sundsvall</p>
 </div>
 <div class="controls-row">
@@ -392,12 +373,7 @@ color: var(--gold);
 </div>
 </header>
 
-<div class="mode-switch">
-<button id="btnCustomerMode" class="active" onclick="switchMode('customer')">Kundläge</button>
-<button id="btnOwnerMode" onclick="switchMode('owner')">Ägarläge</button>
-</div>
-
-<!-- CUSTOMER VIEW -->
+<!-- CUSTOMER VIEW (ALWAYS DEFAULT, NO OWNER BUTTON SHOWN) -->
 <section id="customerView">
 <div class="card">
 <h2 id="openCardTitle" style="margin-bottom: 10px;">Öppna ditt stämpelkort</h2>
@@ -479,16 +455,17 @@ Samla 10 klippningar och få 50% rabatt på 10:e besöket.
 </div>
 </section>
 
-<!-- OWNER VIEW -->
+<!-- HIDDEN OWNER VIEW (ONLY ACCESSIBLE VIA ?owner=1 OR 5 TAPS ON SALON TITLE) -->
 <section id="ownerView" class="hidden">
 <div class="card" id="pinGate">
-<h2 id="pinTitle" style="margin-bottom:6px;">Ägarläge — Ange PIN-kod</h2>
+<h2 id="pinTitle" style="margin-bottom:6px;">Personal / Ägarinloggning</h2>
 <p id="pinDesc" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-Standard-PIN vid första start: 1234 (kan ändras i Inställningar).
+Ange din personliga PIN-kod för att fortsätta.
 </p>
 <div class="controls-row">
-<input type="password" id="pinInput" placeholder="PIN" maxlength="10" style="max-width:160px;" />
-<button class="btn-gold" id="btnUnlock" onclick="unlockOwner()">Lås upp Ägarpanel</button>
+<input type="password" id="pinInput" placeholder="PIN" maxlength="12" style="max-width:160px;" onkeydown="if(event.key==='Enter'){unlockOwner();}" />
+<button class="btn-gold" id="btnUnlock" onclick="unlockOwner()">Lås upp</button>
+<button class="btn-dark" onclick="exitOwnerMode()">Tillbaka</button>
 </div>
 <div id="pinError" class="msg" style="color:#fca5a5;"></div>
 </div>
@@ -498,7 +475,7 @@ Standard-PIN vid första start: 1234 (kan ändras i Inställningar).
 <button class="active" id="tabCustomers" onclick="switchOwnerTab('customers')">Kunder &amp; Stämplar</button>
 <button class="btn-dark" id="tabSettings" onclick="switchOwnerTab('settings')">Inställningar &amp; Backup</button>
 <button class="btn-dark" id="tabQr" onclick="switchOwnerTab('qr')">Kassa-QR &amp; App-guide</button>
-<button class="btn-danger" id="btnLock" onclick="lockOwner()">Lås</button>
+<button class="btn-danger" id="btnLock" onclick="lockOwner()">Lås &amp; Dölj</button>
 </div>
 
 <!-- TAB 1: CUSTOMERS -->
@@ -709,7 +686,7 @@ address: "Storgatan 65a, Sundsvall",
 bookingUrl: "https://www.bokadirekt.se/portal/hairstyle-a&m/20740",
 targetStamps: 10,
 discountPct: 50,
-ownerPin: "1234"
+ownerPin: "707025"
 },
 customers: []
 };
@@ -717,8 +694,6 @@ customers: []
 const i18n = {
 sv: {
 dir: "ltr",
-customerMode: "Kundläge",
-ownerMode: "Ägarläge",
 openCardTitle: "Öppna ditt stämpelkort",
 lookupPlaceholder: "Telefonnummer eller e-postadress",
 showCard: "Visa mitt kort",
@@ -739,8 +714,6 @@ copied: "Kopierat!"
 },
 ar: {
 dir: "rtl",
-customerMode: "وضع الزبون",
-ownerMode: "وضع المالك",
 openCardTitle: "افتح بطاقة الولاء الخاصة بك",
 lookupPlaceholder: "رقم الهاتف أو البريد الإلكتروني",
 showCard: "عرض بطاقتي",
@@ -761,8 +734,6 @@ copied: "تم النسخ!"
 },
 en: {
 dir: "ltr",
-customerMode: "Customer Mode",
-ownerMode: "Owner Mode",
 openCardTitle: "Open your stamp card",
 lookupPlaceholder: "Phone number or email address",
 showCard: "Show my card",
@@ -783,8 +754,6 @@ copied: "Copied!"
 },
 de: {
 dir: "ltr",
-customerMode: "Kundenmodus",
-ownerMode: "Inhabermodus",
 openCardTitle: "Stempelkarte öffnen",
 lookupPlaceholder: "Telefonnummer oder E-Mail-Adresse",
 showCard: "Meine Karte anzeigen",
@@ -806,6 +775,8 @@ copied: "Kopiert!"
 };
 
 let state = loadState();
+let secretTapCount = 0;
+let secretTapTimer = null;
 
 function loadState() {
 try {
@@ -821,6 +792,7 @@ visits: Array.isArray(c.visits) ? c.visits : []
 return {
 ...structuredClone(defaultState),
 ...parsed,
+ownerUnlocked: false,
 expandedHistoryIds: Array.isArray(parsed.expandedHistoryIds) ? parsed.expandedHistoryIds : [],
 settings: { ...defaultState.settings, ...(parsed.settings || {}) },
 customers
@@ -833,6 +805,38 @@ return structuredClone(defaultState);
 function saveState() {
 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 updateStorageInfo();
+}
+
+function handleSecretTitleTap() {
+secretTapCount += 1;
+clearTimeout(secretTapTimer);
+secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+if (secretTapCount >= 5) {
+secretTapCount = 0;
+enterOwnerMode();
+}
+}
+
+function enterOwnerMode() {
+document.getElementById("customerView").classList.add("hidden");
+document.getElementById("ownerView").classList.remove("hidden");
+syncOwnerLockView();
+if (!state.ownerUnlocked) {
+document.getElementById("pinInput").focus();
+}
+}
+
+function exitOwnerMode() {
+state.ownerUnlocked = false;
+document.getElementById("pinError").textContent = "";
+document.getElementById("pinInput").value = "";
+document.getElementById("ownerView").classList.add("hidden");
+document.getElementById("customerView").classList.remove("hidden");
+if (window.location.search.includes("owner=1")) {
+const cleanUrl = window.location.origin + window.location.pathname;
+window.history.replaceState({}, "", cleanUrl);
+}
+renderWalletCard();
 }
 
 function generateDiscountCode() {
@@ -869,8 +873,6 @@ document.documentElement.lang = lang;
 document.documentElement.dir = t.dir;
 document.getElementById("langSelect").value = lang;
 
-document.getElementById("btnCustomerMode").textContent = t.customerMode;
-document.getElementById("btnOwnerMode").textContent = t.ownerMode;
 document.getElementById("openCardTitle").textContent = t.openCardTitle;
 document.getElementById("lookupInput").placeholder = t.lookupPlaceholder;
 document.getElementById("btnLookup").textContent = t.showCard;
@@ -897,24 +899,12 @@ document.getElementById("bookingLinkBtn").href = s.bookingUrl;
 document.getElementById("mapLinkBtn").href =
 "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.address);
 
-const pageUrl = window.location.href.startsWith("http") ? window.location.href : s.bookingUrl;
+const cleanPageUrl = window.location.href.startsWith("http")
+? window.location.origin + window.location.pathname
+: s.bookingUrl;
 document.getElementById("qrImage").src =
-"https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(pageUrl);
-document.getElementById("qrUrlText").textContent = pageUrl;
-}
-
-function switchMode(mode) {
-const isOwner = mode === "owner";
-document.getElementById("customerView").classList.toggle("hidden", isOwner);
-document.getElementById("ownerView").classList.toggle("hidden", !isOwner);
-document.getElementById("btnCustomerMode").classList.toggle("active", !isOwner);
-document.getElementById("btnOwnerMode").classList.toggle("active", isOwner);
-
-if (isOwner) {
-syncOwnerLockView();
-} else {
-renderWalletCard();
-}
+"https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(cleanPageUrl);
+document.getElementById("qrUrlText").textContent = cleanPageUrl;
 }
 
 function syncOwnerLockView() {
@@ -935,7 +925,6 @@ if (entered === String(state.settings.ownerPin)) {
 state.ownerUnlocked = true;
 document.getElementById("pinError").textContent = "";
 document.getElementById("pinInput").value = "";
-saveState();
 syncOwnerLockView();
 } else {
 document.getElementById("pinError").textContent = "Fel PIN-kod.";
@@ -943,9 +932,7 @@ document.getElementById("pinError").textContent = "Fel PIN-kod.";
 }
 
 function lockOwner() {
-state.ownerUnlocked = false;
-saveState();
-syncOwnerLockView();
+exitOwnerMode();
 }
 
 function switchOwnerTab(tab) {
@@ -1018,7 +1005,7 @@ function renderWalletCard() {
 const target = Number(state.settings.targetStamps) || 10;
 const pct = Number(state.settings.discountPct) || 50;
 const t = i18n[state.lang] || i18n.sv;
-const customer = state.customers.find(c => c.id === state.selectedCustomerId) || state.customers[0] || null;
+const customer = state.customers.find(c => c.id === state.selectedCustomerId) || null;
 
 const stamps = customer ? Number(customer.stamps || 0) : 0;
 document.getElementById("walletCounter").textContent = `${stamps} / ${target}`;
@@ -1406,7 +1393,7 @@ state.settings.address = document.getElementById("setAddress").value.trim() || "
 state.settings.bookingUrl = document.getElementById("setBookingUrl").value.trim() || "https://www.bokadirekt.se/portal/hairstyle-a&m/20740";
 state.settings.targetStamps = Math.max(2, Number(document.getElementById("setTargetStamps").value) || 10);
 state.settings.discountPct = Math.min(100, Math.max(1, Number(document.getElementById("setDiscountPct").value) || 50));
-state.settings.ownerPin = document.getElementById("setOwnerPin").value.trim() || "1234";
+state.settings.ownerPin = document.getElementById("setOwnerPin").value.trim() || "707025";
 saveState();
 applySalonBranding();
 renderWalletCard();
@@ -1436,6 +1423,7 @@ if (Array.isArray(imported.customers)) {
 state = {
 ...structuredClone(defaultState),
 ...imported,
+ownerUnlocked: true,
 expandedHistoryIds: Array.isArray(imported.expandedHistoryIds) ? imported.expandedHistoryIds : [],
 settings: { ...defaultState.settings, ...(imported.settings || {}) },
 customers: imported.customers.map(c => ({
@@ -1476,6 +1464,10 @@ applyLanguage();
 applySalonBranding();
 renderWalletCard();
 updateStorageInfo();
+
+if (new URLSearchParams(window.location.search).get("owner") === "1") {
+enterOwnerMode();
+}
 </script>
 </body>
 </html>
