@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Hairstyle A&M" />
-<title>Hairstyle A&amp;M — Loajalkort</title>
+<title>Hairstyle A&amp;M — Loajalkort &amp; Salongsystem</title>
 
 <link rel="manifest" href="manifest.json">
 <script>
@@ -43,7 +43,7 @@ line-height: 1.5;
 }
 
 .app-shell {
-max-width: 980px;
+max-width: 1060px;
 margin: 0 auto;
 }
 
@@ -98,7 +98,7 @@ button {
 border: none;
 border-radius: 10px;
 padding: 10px 14px;
-font-size: 0.9rem;
+font-size: 0.88rem;
 font-weight: 600;
 cursor: pointer;
 transition: transform 0.08s ease, opacity 0.15s ease;
@@ -162,12 +162,40 @@ margin-bottom: 14px;
 display: inline-block;
 padding: 4px 10px;
 border-radius: 999px;
-font-size: 0.78rem;
+font-size: 0.76rem;
 font-weight: 700;
 background: var(--gold-soft);
 color: var(--gold);
 border: 1px solid var(--gold-border);
 }
+
+.badge-danger {
+background: rgba(239, 68, 68, 0.18);
+color: #fca5a5;
+border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-success {
+background: rgba(34, 197, 94, 0.16);
+color: #86efac;
+border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.alert-banner {
+background: rgba(245, 158, 11, 0.14);
+border: 1px solid rgba(245, 158, 11, 0.5);
+color: #fde68a;
+border-radius: 14px;
+padding: 12px 14px;
+margin: 12px 0;
+display: none;
+justify-content: space-between;
+align-items: center;
+gap: 10px;
+flex-wrap: wrap;
+}
+
+.alert-banner.show { display: flex; }
 
 .stamps-grid {
 display: grid;
@@ -233,7 +261,13 @@ border: 1px solid var(--gold-border);
 
 .grid-2 {
 display: grid;
-grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+gap: 10px;
+}
+
+.grid-3 {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 gap: 10px;
 }
 
@@ -266,16 +300,16 @@ text-align: center;
 
 .stat-box strong {
 display: block;
-font-size: 1.25rem;
+font-size: 1.2rem;
 color: var(--gold);
 }
 
 .stat-box span {
-font-size: 0.78rem;
+font-size: 0.77rem;
 color: var(--muted);
 }
 
-.customer-item {
+.list-item {
 background: var(--surface-2);
 border: 1px solid var(--border);
 border-radius: 14px;
@@ -283,7 +317,7 @@ padding: 14px;
 margin-bottom: 10px;
 }
 
-.customer-top {
+.item-top {
 display: flex;
 flex-wrap: wrap;
 justify-content: space-between;
@@ -304,14 +338,14 @@ flex-wrap: wrap;
 justify-content: space-between;
 align-items: center;
 gap: 8px;
-background: rgba(0, 0, 0, 0.22);
+background: rgba(0, 0, 0, 0.24);
 border: 1px solid rgba(255, 255, 255, 0.05);
 border-radius: 8px;
 padding: 7px 10px;
 margin-top: 6px;
 }
 
-.customer-actions {
+.item-actions {
 display: flex;
 flex-wrap: wrap;
 gap: 8px;
@@ -321,7 +355,7 @@ margin-top: 10px;
 .tabs {
 display: flex;
 flex-wrap: wrap;
-gap: 8px;
+gap: 6px;
 margin-bottom: 14px;
 }
 
@@ -347,7 +381,7 @@ color: var(--gold);
 
 .hidden { display: none !important; }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
 .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -373,7 +407,7 @@ color: var(--gold);
 </div>
 </header>
 
-<!-- CUSTOMER VIEW (ALWAYS DEFAULT, NO OWNER BUTTON SHOWN) -->
+<!-- CUSTOMER VIEW (CLEAN, NO OWNER CONTROLS VISIBLE) -->
 <section id="customerView">
 <div class="card">
 <h2 id="openCardTitle" style="margin-bottom: 10px;">Öppna ditt stämpelkort</h2>
@@ -395,6 +429,20 @@ color: var(--gold);
 
 <div style="margin-bottom:10px; font-size:0.9rem;">
 <strong id="walletHolderName">—</strong> • <span id="walletHolderContact">—</span>
+</div>
+
+<!-- 4-WEEK / 28-DAY REMINDER ALERT WITH SOFT SOUND -->
+<div class="alert-banner" id="fourWeekAlert">
+<div>
+<strong id="fourWeekAlertTitle">Dags för klippning hos din barberare / frisör!</strong>
+<div id="fourWeekAlertDesc" style="font-size:0.84rem; opacity:0.92;">
+Det har gått 4 veckor (28+ dagar) sedan ditt senaste besök.
+</div>
+</div>
+<div class="controls-row">
+<button type="button" class="btn-gold" style="padding:7px 11px; font-size:0.82rem;" onclick="playSoftChime()">🔔 Ljudtest</button>
+<button type="button" class="btn-dark" style="padding:7px 11px; font-size:0.82rem;" onclick="toggleCustomerSound()">🔇 Ljud av/på</button>
+</div>
 </div>
 
 <div class="stamps-grid" id="stampsGrid"></div>
@@ -455,16 +503,16 @@ Samla 10 klippningar och få 50% rabatt på 10:e besöket.
 </div>
 </section>
 
-<!-- HIDDEN OWNER VIEW (ONLY ACCESSIBLE VIA ?owner=1 OR 5 TAPS ON SALON TITLE) -->
+<!-- HIDDEN ENTERPRISE OWNER SUITE -->
 <section id="ownerView" class="hidden">
 <div class="card" id="pinGate">
-<h2 id="pinTitle" style="margin-bottom:6px;">Personal / Ägarinloggning</h2>
-<p id="pinDesc" style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-Ange din personliga PIN-kod för att fortsätta.
+<h2 style="margin-bottom:6px;">Personal / Ägarinloggning</h2>
+<p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+Ange din personliga PIN-kod för att öppna ledningssystemet.
 </p>
 <div class="controls-row">
 <input type="password" id="pinInput" placeholder="PIN" maxlength="12" style="max-width:160px;" onkeydown="if(event.key==='Enter'){unlockOwner();}" />
-<button class="btn-gold" id="btnUnlock" onclick="unlockOwner()">Lås upp</button>
+<button class="btn-gold" onclick="unlockOwner()">Lås upp</button>
 <button class="btn-dark" onclick="exitOwnerMode()">Tillbaka</button>
 </div>
 <div id="pinError" class="msg" style="color:#fca5a5;"></div>
@@ -473,49 +521,54 @@ Ange din personliga PIN-kod för att fortsätta.
 <div id="ownerPanel" class="hidden">
 <div class="tabs">
 <button class="active" id="tabCustomers" onclick="switchOwnerTab('customers')">Kunder &amp; Stämplar</button>
-<button class="btn-dark" id="tabSettings" onclick="switchOwnerTab('settings')">Inställningar &amp; Backup</button>
-<button class="btn-dark" id="tabQr" onclick="switchOwnerTab('qr')">Kassa-QR &amp; App-guide</button>
-<button class="btn-danger" id="btnLock" onclick="lockOwner()">Lås &amp; Dölj</button>
+<button class="btn-dark" id="tabBookings" onclick="switchOwnerTab('bookings')">Bokningar</button>
+<button class="btn-dark" id="tabStaff" onclick="switchOwnerTab('staff')">Personal &amp; Provision</button>
+<button class="btn-dark" id="tabFinance" onclick="switchOwnerTab('finance')">Ekonomi &amp; Utgifter</button>
+<button class="btn-dark" id="tabInventory" onclick="switchOwnerTab('inventory')">Lager</button>
+<button class="btn-dark" id="tabAudit" onclick="switchOwnerTab('audit')">Logg (Audit)</button>
+<button class="btn-dark" id="tabSettings" onclick="switchOwnerTab('settings')">Inställningar &amp; Cloud</button>
+<button class="btn-dark" id="tabQr" onclick="switchOwnerTab('qr')">QR &amp; App</button>
+<button class="btn-danger" onclick="lockOwner()">Lås &amp; Dölj</button>
 </div>
 
-<!-- TAB 1: CUSTOMERS -->
+<!-- TAB 1: CUSTOMERS & VISITS -->
 <div id="ownerTabCustomers">
 <div class="stats-grid">
 <div class="stat-box">
 <strong id="statTotal">0</strong>
-<span id="statTotalLbl">Totalt antal kunder</span>
+<span>Totalt antal kunder</span>
 </div>
 <div class="stat-box">
 <strong id="statReady">0</strong>
-<span id="statReadyLbl">Redo för 50% rabatt (10/10)</span>
+<span>Redo för 50% rabatt (10/10)</span>
 </div>
 <div class="stat-box">
 <strong id="statRemind">0</strong>
-<span id="statRemindLbl">Dags för påminnelse (14+ dgr)</span>
+<span>4+ veckor (28+ dgr)</span>
 </div>
 <div class="stat-box">
 <strong id="statRevenue">0 kr</strong>
-<span>Totalt registrerat (kr)</span>
+<span>Total omsättning (kr)</span>
 </div>
 </div>
 
 <div class="card">
 <div class="grid-2" style="margin-bottom:10px;">
-<input type="text" id="ownerSearch" placeholder="Sök namn, telefon, e-post, tjänst eller kod..." oninput="renderOwnerCustomers()" />
-<button class="btn-gold" id="btnToggleAddForm" onclick="toggleOwnerAddForm()">+ Lägg till ny kund</button>
+<input type="text" id="ownerSearch" placeholder="Sök namn, telefon, e-post, tjänst, frisör eller kod..." oninput="renderOwnerCustomers()" />
+<button class="btn-gold" onclick="toggleOwnerAddForm()">+ Lägg till ny kund</button>
 </div>
 
 <div class="controls-row" style="margin-bottom:12px;">
-<button class="btn-dark" id="filterAll" onclick="setFilter('all')">Alla kunder</button>
-<button class="btn-dark" id="filterReady" onclick="setFilter('ready')">50% rabatt redo (10/10)</button>
-<button class="btn-dark" id="filterRemind" onclick="setFilter('remind')">Påminnelse (14+ dagar)</button>
+<button class="btn-dark" onclick="setFilter('all')">Alla kunder</button>
+<button class="btn-dark" onclick="setFilter('ready')">50% rabatt redo (10/10)</button>
+<button class="btn-warn" onclick="setFilter('remind')">4+ veckor (28+ dagar)</button>
 </div>
 
-<!-- VISIT LOG FORM (SERVICE + AMOUNT PAID) -->
+<!-- VISIT LOG FORM -->
 <form id="visitFormCard" class="card hidden" style="background:var(--surface-2); border-color:var(--gold-border); margin-bottom:14px;" onsubmit="saveCustomerVisit(event)">
 <h3 id="visitFormTitle" style="margin-bottom:10px; color:var(--gold);">Registrera besök, tjänst &amp; belopp</h3>
 <input type="hidden" id="visitCustomerId" />
-<div class="grid-2">
+<div class="grid-3">
 <div class="field">
 <label>Vad gjordes? (Tjänst)</label>
 <select id="visitService" onchange="toggleCustomServiceInput()">
@@ -529,7 +582,19 @@ Ange din personliga PIN-kod för att fortsätta.
 </div>
 <div class="field">
 <label>Betalt belopp (SEK / kr)</label>
-<input type="number" id="visitAmount" min="0" step="1" placeholder="t.ex. 250" />
+<input type="number" id="visitAmount" min="0" step="1" placeholder="t.ex. 350" required />
+</div>
+<div class="field">
+<label>Frisör / Personal</label>
+<select id="visitStaffSelect"></select>
+</div>
+<div class="field">
+<label>Betalsätt</label>
+<select id="visitPaymentMethod">
+<option value="Swish">Swish</option>
+<option value="Kort">Kort</option>
+<option value="Kontant">Kontant</option>
+</select>
 </div>
 </div>
 <div class="field hidden" id="customServiceField">
@@ -586,18 +651,189 @@ Ange din personliga PIN-kod för att fortsätta.
 </div>
 
 <div class="card" id="reminderBox">
-<h3 style="margin-bottom:6px;">Skicka bokningspåminnelse</h3>
+<h3 style="margin-bottom:6px;">Skicka bokningspåminnelse (var 4:e vecka / för klippning)</h3>
 <p id="reminderTarget" style="font-size:0.86rem; color:var(--gold); margin-bottom:8px;">—</p>
 <textarea id="reminderText" rows="4" style="width:100%; margin-bottom:10px;"></textarea>
 <div class="controls-row">
 <button class="btn-dark" onclick="copyReminderText()">Kopiera</button>
+<button class="btn-gold" onclick="playSoftChime()">🔔 Spela mjukt ljud</button>
 <button class="btn-success" onclick="sendReminderWhatsApp()">Skicka via WhatsApp</button>
 <button class="btn-gold" onclick="sendReminderEmail()">Skicka via E-post</button>
 </div>
 </div>
 </div>
 
-<!-- TAB 2: SETTINGS & BACKUP -->
+<!-- TAB 2: BOOKINGS / SCHEDULE -->
+<div id="ownerTabBookings" class="hidden">
+<div class="card">
+<h3 style="margin-bottom:10px;">Boka tid i kalendern</h3>
+<form onsubmit="addBooking(event)">
+<div class="grid-3">
+<div class="field">
+<label>Kundnamn *</label>
+<input type="text" id="bkName" required placeholder="För- och efternamn" />
+</div>
+<div class="field">
+<label>Telefon *</label>
+<input type="tel" id="bkPhone" required placeholder="070..." />
+</div>
+<div class="field">
+<label>Tjänst</label>
+<select id="bkService">
+<option value="Klippning">Klippning</option>
+<option value="Skägg">Skägg</option>
+<option value="Klippning & Skägg">Klippning &amp; Skägg</option>
+<option value="Damklippning">Damklippning</option>
+<option value="Barnklippning">Barnklippning</option>
+</select>
+</div>
+<div class="field">
+<label>Frisör</label>
+<select id="bkStaffSelect"></select>
+</div>
+<div class="field">
+<label>Datum &amp; Tid *</label>
+<input type="datetime-local" id="bkDateTime" required />
+</div>
+<div class="field">
+<label>Pris (kr)</label>
+<input type="number" id="bkPrice" min="0" value="300" />
+</div>
+</div>
+<button type="submit" class="btn-gold">+ Lägg till bokning</button>
+</form>
+</div>
+<div class="card">
+<h3 style="margin-bottom:10px;">Kommande &amp; aktuella bokningar</h3>
+<div id="bookingsList"></div>
+</div>
+</div>
+
+<!-- TAB 3: STAFF & COMMISSIONS -->
+<div id="ownerTabStaff" class="hidden">
+<div class="card">
+<h3 style="margin-bottom:10px;">Lägg till frisör / medarbetare</h3>
+<form onsubmit="addStaffMember(event)">
+<div class="grid-3">
+<div class="field">
+<label>Namn *</label>
+<input type="text" id="stfName" required placeholder="t.ex. Alan" />
+</div>
+<div class="field">
+<label>Roll</label>
+<input type="text" id="stfRole" value="Frisör / Barberare" />
+</div>
+<div class="field">
+<label>Provision (%)</label>
+<input type="number" id="stfCommission" min="0" max="100" value="50" required />
+</div>
+</div>
+<button type="submit" class="btn-gold">+ Lägg till personal</button>
+</form>
+</div>
+<div class="card">
+<h3 style="margin-bottom:10px;">Personalöversikt, försäljning &amp; provision</h3>
+<div id="staffList"></div>
+</div>
+</div>
+
+<!-- TAB 4: FINANCE, MOMS & EXPENSES -->
+<div id="ownerTabFinance" class="hidden">
+<div class="stats-grid">
+<div class="stat-box">
+<strong id="finToday">0 kr</strong>
+<span>Idag (inkl. moms)</span>
+</div>
+<div class="stat-box">
+<strong id="finMonth">0 kr</strong>
+<span>Denna månad (inkl. moms)</span>
+</div>
+<div class="stat-box">
+<strong id="finExpenses">0 kr</strong>
+<span>Totala utgifter</span>
+</div>
+<div class="stat-box">
+<strong id="finNet">0 kr</strong>
+<span>Nettovinst (Intäkter − Utgifter)</span>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-bottom:8px;">Moms &amp; Betalningsuppdelning</h3>
+<div id="financeBreakdown" style="font-size:0.9rem; color:var(--muted);"></div>
+</div>
+
+<div class="card">
+<h3 style="margin-bottom:10px;">Registrera salongsutgift</h3>
+<form onsubmit="addExpense(event)">
+<div class="grid-3">
+<div class="field">
+<label>Beskrivning *</label>
+<input type="text" id="expTitle" required placeholder="t.ex. Rakblad & produkter, Hyra..." />
+</div>
+<div class="field">
+<label>Belopp (kr) *</label>
+<input type="number" id="expAmount" min="1" required />
+</div>
+<div class="field">
+<label>Kategori</label>
+<select id="expCategory">
+<option value="Produkter & Förbrukning">Produkter &amp; Förbrukning</option>
+<option value="Hyra & El">Hyra &amp; El</option>
+<option value="Marknadsföring">Marknadsföring</option>
+<option value="Övrigt">Övrigt</option>
+</select>
+</div>
+</div>
+<button type="submit" class="btn-gold">+ Spara utgift</button>
+</form>
+<div id="expensesList" style="margin-top:14px;"></div>
+</div>
+</div>
+
+<!-- TAB 5: INVENTORY -->
+<div id="ownerTabInventory" class="hidden">
+<div class="card">
+<h3 style="margin-bottom:10px;">Lägg till produkt i lagret</h3>
+<form onsubmit="addInventoryItem(event)">
+<div class="grid-3">
+<div class="field">
+<label>Produktnamn *</label>
+<input type="text" id="invName" required placeholder="t.ex. Rakblad, Hårvax, Schampo" />
+</div>
+<div class="field">
+<label>Antal i lager *</label>
+<input type="number" id="invQty" min="0" value="10" required />
+</div>
+<div class="field">
+<label>Varningsnivå (minst antal)</label>
+<input type="number" id="invMin" min="0" value="3" required />
+</div>
+</div>
+<button type="submit" class="btn-gold">+ Lägg till i lager</button>
+</form>
+</div>
+<div class="card">
+<h3 style="margin-bottom:10px;">Aktuellt lagersaldo</h3>
+<div id="inventoryList"></div>
+</div>
+</div>
+
+<!-- TAB 6: AUDIT LOG -->
+<div id="ownerTabAudit" class="hidden">
+<div class="card">
+<div class="item-top">
+<h3>Säkerhets- &amp; Ändringslogg (Audit Log)</h3>
+<span class="badge">Spårar alla ändringar</span>
+</div>
+<p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+Alla stämplar, betalningar, rabattinlösen, bokningar och raderingar loggas automatiskt med tidsstämpel.
+</p>
+<div id="auditList"></div>
+</div>
+</div>
+
+<!-- TAB 7: SETTINGS & CLOUD SYNC -->
 <div id="ownerTabSettings" class="hidden">
 <div class="card">
 <h3 style="margin-bottom:12px;">Salongsinställningar &amp; Regler</h3>
@@ -623,6 +859,10 @@ Ange din personliga PIN-kod för att fortsätta.
 <input type="number" id="setDiscountPct" min="5" max="100" />
 </div>
 <div class="field">
+<label>Påminnelseintervall (dagar, 28 = 4 veckor)</label>
+<input type="number" id="setReminderDays" min="7" max="120" />
+</div>
+<div class="field">
 <label>Ägar-PIN</label>
 <input type="text" id="setOwnerPin" />
 </div>
@@ -631,10 +871,37 @@ Ange din personliga PIN-kod för att fortsätta.
 <div id="settingsStatus" class="msg"></div>
 </div>
 
+<div class="card" style="border-color:var(--gold-border);">
+<h3 style="margin-bottom:6px; color:var(--gold);">Molnsynkronisering (Supabase Cloud Sync)</h3>
+<p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+Valfritt: Anslut ditt Supabase-projekt (tabell <code>salon_state</code> med kolumnerna <code>id text primary key</code> och <code>data jsonb</code>) för realtidssynk mellan alla mobiler, datorer och kassor.
+</p>
+<div class="grid-3">
+<div class="field">
+<label>Supabase Project URL</label>
+<input type="url" id="cloudUrl" placeholder="https://xxxx.supabase.co" />
+</div>
+<div class="field">
+<label>Supabase Anon Key</label>
+<input type="password" id="cloudKey" placeholder="eyJhbGci..." />
+</div>
+<div class="field">
+<label>Salong-ID (Multi-tenant)</label>
+<input type="text" id="cloudSalonId" placeholder="hairstyle-am-sundsvall" />
+</div>
+</div>
+<div class="controls-row">
+<button class="btn-gold" onclick="saveCloudConfig()">Spara molninställningar</button>
+<button class="btn-success" onclick="pushToCloud()">⬆️ Ladda upp till molnet</button>
+<button class="btn-dark" onclick="pullFromCloud()">⬇️ Hämta från molnet</button>
+</div>
+<div id="cloudStatus" class="msg"></div>
+</div>
+
 <div class="card">
-<h3 style="margin-bottom:8px;">Säkerhetskopia (Backup)</h3>
+<h3 style="margin-bottom:8px;">Säkerhetskopia (JSON Backup)</h3>
 <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-Dina kunduppgifter och besökshistorik sparas automatiskt i enheten. Ladda ner en JSON-säkerhetskopia regelbundet.
+Ladda ner hela databasen (kunder, besök, personal, bokningar, utgifter, lager och logg) som JSON.
 </p>
 <div class="controls-row">
 <button class="btn-gold" onclick="exportBackup()">Ladda ner säkerhetskopia (JSON)</button>
@@ -647,7 +914,7 @@ Dina kunduppgifter och besökshistorik sparas automatiskt i enheten. Ladda ner e
 </div>
 </div>
 
-<!-- TAB 3: QR & GUIDE -->
+<!-- TAB 8: QR & GUIDE -->
 <div id="ownerTabQr" class="hidden">
 <div class="card">
 <h3>Kassa-skylt — Hairstyle A&amp;M</h3>
@@ -675,6 +942,7 @@ const STORAGE_KEY = "hairstyle_am_loyalty_v1";
 
 const defaultState = {
 lang: "sv",
+soundMuted: false,
 ownerUnlocked: false,
 currentFilter: "all",
 selectedCustomerId: null,
@@ -686,9 +954,25 @@ address: "Storgatan 65a, Sundsvall",
 bookingUrl: "https://www.bokadirekt.se/portal/hairstyle-a&m/20740",
 targetStamps: 10,
 discountPct: 50,
+reminderDays: 28,
 ownerPin: "707025"
 },
-customers: []
+cloud: {
+url: "",
+anonKey: "",
+salonId: "hairstyle-am-sundsvall"
+},
+staff: [
+{ id: "STF-1", name: "Alan", role: "Ägare & Barberare", commissionPct: 100 }
+],
+customers: [],
+bookings: [],
+expenses: [],
+inventory: [
+{ id: "INV-1", name: "Rakblad (100-pack)", qty: 8, minQty: 3 },
+{ id: "INV-2", name: "Hårvax & Styling", qty: 12, minQty: 4 }
+],
+auditLog: []
 };
 
 const i18n = {
@@ -710,7 +994,9 @@ mapBtn: "Hitta hit (Karta)",
 valid: "Giltig",
 used: "Förbrukad",
 copy: "Kopiera",
-copied: "Kopierat!"
+copied: "Kopierat!",
+alertTitle: "Dags för klippning hos din barberare / frisör!",
+alertDesc: "Det har gått 4 veckor (28 dagar) sedan senaste besöket — boka tid för klippning."
 },
 ar: {
 dir: "rtl",
@@ -730,7 +1016,9 @@ mapBtn: "الموقع على الخريطة",
 valid: "صالحة للاستخدام",
 used: "مستخدمة",
 copy: "نسخ",
-copied: "تم النسخ!"
+copied: "تم النسخ!",
+alertTitle: "حان وقت زيارة الحلاق / الكوافير (din barber) للقص!",
+alertDesc: "مرّ 4 أسابيع (28 يوماً) منذ آخر زيارة — احجز موعدك الآن."
 },
 en: {
 dir: "ltr",
@@ -750,7 +1038,9 @@ mapBtn: "Find us (Map)",
 valid: "Valid",
 used: "Used",
 copy: "Copy",
-copied: "Copied!"
+copied: "Copied!",
+alertTitle: "Time to visit your barber / hairdresser for a haircut!",
+alertDesc: "4 weeks (28 days) have passed since your last visit."
 },
 de: {
 dir: "ltr",
@@ -770,7 +1060,9 @@ mapBtn: "Standort (Karte)",
 valid: "Gültig",
 used: "Eingelöst",
 copy: "Kopieren",
-copied: "Kopiert!"
+copied: "Kopiert!",
+alertTitle: "Zeit für deinen Friseur / Barber zum Haarschnitt!",
+alertDesc: "Seit deinem letzten Besuch sind 4 Wochen (28 Tage) vergangen."
 }
 };
 
@@ -792,19 +1084,78 @@ visits: Array.isArray(c.visits) ? c.visits : []
 return {
 ...structuredClone(defaultState),
 ...parsed,
+soundMuted: Boolean(parsed.soundMuted),
 ownerUnlocked: false,
 expandedHistoryIds: Array.isArray(parsed.expandedHistoryIds) ? parsed.expandedHistoryIds : [],
 settings: { ...defaultState.settings, ...(parsed.settings || {}) },
-customers
+cloud: { ...defaultState.cloud, ...(parsed.cloud || {}) },
+staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : structuredClone(defaultState.staff),
+customers,
+bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+inventory: Array.isArray(parsed.inventory) ? parsed.inventory : structuredClone(defaultState.inventory),
+auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
 };
 } catch (e) {
 return structuredClone(defaultState);
 }
 }
 
+function logAudit(action, detail) {
+if (!Array.isArray(state.auditLog)) state.auditLog = [];
+state.auditLog.unshift({
+id: "AUD-" + Date.now() + "-" + Math.floor(Math.random() * 100),
+time: new Date().toISOString(),
+action,
+detail
+});
+if (state.auditLog.length > 300) state.auditLog.length = 300;
+}
+
 function saveState() {
 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 updateStorageInfo();
+if (state.cloud && state.cloud.url && state.cloud.anonKey) {
+pushToCloud(true);
+}
+}
+
+function playSoftChime() {
+if (state.soundMuted) return;
+try {
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+if (!AudioCtx) return;
+const ctx = new AudioCtx();
+const now = ctx.currentTime;
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+osc.type = "sine";
+osc.frequency.setValueAtTime(587.33, now);
+osc.frequency.setValueAtTime(783.99, now + 0.14);
+gain.gain.setValueAtTime(0.0001, now);
+gain.gain.exponentialRampToValueAtTime(0.035, now + 0.03);
+gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start(now);
+osc.stop(now + 0.46);
+setTimeout(() => ctx.close().catch(() => {}), 600);
+} catch (_) {}
+}
+
+function toggleCustomerSound() {
+state.soundMuted = !state.soundMuted;
+saveState();
+if (!state.soundMuted) playSoftChime();
+}
+
+function buildFourWeekReminderMessage(customer) {
+const name = customer ? customer.firstName : "";
+const salon = state.settings.salonName;
+const addr = state.settings.address;
+const url = state.settings.bookingUrl;
+const days = Number(state.settings.reminderDays) || 28;
+return `Hej ${name}! Det har gått ${days} dagar (4 veckor) sedan sist. Dags att besöka din barberare / frisör på ${salon} (${addr}) för klippning. Boka tid här: ${url}`;
 }
 
 function handleSecretTitleTap() {
@@ -821,9 +1172,7 @@ function enterOwnerMode() {
 document.getElementById("customerView").classList.add("hidden");
 document.getElementById("ownerView").classList.remove("hidden");
 syncOwnerLockView();
-if (!state.ownerUnlocked) {
-document.getElementById("pinInput").focus();
-}
+if (!state.ownerUnlocked) document.getElementById("pinInput").focus();
 }
 
 function exitOwnerMode() {
@@ -866,6 +1215,21 @@ return iso.slice(0, 10);
 }
 }
 
+function formatDateTimeShort(iso) {
+if (!iso) return "—";
+try {
+return new Date(iso).toLocaleString("sv-SE", {
+year: "numeric",
+month: "short",
+day: "numeric",
+hour: "2-digit",
+minute: "2-digit"
+});
+} catch (_) {
+return iso;
+}
+}
+
 function applyLanguage() {
 const lang = state.lang || "sv";
 const t = i18n[lang] || i18n.sv;
@@ -887,6 +1251,8 @@ document.getElementById("readonlyNote").textContent = t.readonlyNote;
 document.getElementById("btnBookNow").textContent = t.bookNow;
 document.getElementById("btnMap").textContent = t.mapBtn;
 document.getElementById("btnCopyCode").textContent = t.copy;
+document.getElementById("fourWeekAlertTitle").textContent = t.alertTitle;
+document.getElementById("fourWeekAlertDesc").textContent = t.alertDesc;
 }
 
 function applySalonBranding() {
@@ -912,11 +1278,21 @@ const unlocked = Boolean(state.ownerUnlocked);
 document.getElementById("pinGate").classList.toggle("hidden", unlocked);
 document.getElementById("ownerPanel").classList.toggle("hidden", !unlocked);
 if (unlocked) {
+populateStaffDropdowns();
 loadSettingsIntoForm();
+renderAllOwnerViews();
+}
+}
+
+function renderAllOwnerViews() {
 renderOwnerStats();
 renderOwnerCustomers();
+renderBookings();
+renderStaff();
+renderFinance();
+renderInventory();
+renderAuditLog();
 updateStorageInfo();
-}
 }
 
 function unlockOwner() {
@@ -925,6 +1301,8 @@ if (entered === String(state.settings.ownerPin)) {
 state.ownerUnlocked = true;
 document.getElementById("pinError").textContent = "";
 document.getElementById("pinInput").value = "";
+logAudit("Inloggning", "Ägarpanel upplåst");
+saveState();
 syncOwnerLockView();
 } else {
 document.getElementById("pinError").textContent = "Fel PIN-kod.";
@@ -936,15 +1314,34 @@ exitOwnerMode();
 }
 
 function switchOwnerTab(tab) {
-document.getElementById("ownerTabCustomers").classList.toggle("hidden", tab !== "customers");
-document.getElementById("ownerTabSettings").classList.toggle("hidden", tab !== "settings");
-document.getElementById("ownerTabQr").classList.toggle("hidden", tab !== "qr");
-
-document.getElementById("tabCustomers").className = tab === "customers" ? "active" : "btn-dark";
-document.getElementById("tabSettings").className = tab === "settings" ? "active" : "btn-dark";
-document.getElementById("tabQr").className = tab === "qr" ? "active" : "btn-dark";
+const map = {
+customers: ["ownerTabCustomers", "tabCustomers"],
+bookings: ["ownerTabBookings", "tabBookings"],
+staff: ["ownerTabStaff", "tabStaff"],
+finance: ["ownerTabFinance", "tabFinance"],
+inventory: ["ownerTabInventory", "tabInventory"],
+audit: ["ownerTabAudit", "tabAudit"],
+settings: ["ownerTabSettings", "tabSettings"],
+qr: ["ownerTabQr", "tabQr"]
+};
+Object.entries(map).forEach(([key, [panelId, btnId]]) => {
+document.getElementById(panelId).classList.toggle("hidden", key !== tab);
+document.getElementById(btnId).className = key === tab ? "active" : "btn-dark";
+});
+renderAllOwnerViews();
 }
 
+function populateStaffDropdowns() {
+const optionsHtml = state.staff
+.map(s => `<option value="${s.name}">${s.name} (${s.commissionPct}%)</option>`)
+.join("");
+const visitSel = document.getElementById("visitStaffSelect");
+const bkSel = document.getElementById("bkStaffSelect");
+if (visitSel) visitSel.innerHTML = optionsHtml || `<option value="Alan">Alan</option>`;
+if (bkSel) bkSel.innerHTML = optionsHtml || `<option value="Alan">Alan</option>`;
+}
+
+/* CUSTOMER REGISTRATION & LOOKUP */
 function registerCustomer(e) {
 e.preventDefault();
 const firstName = document.getElementById("regFirstName").value.trim();
@@ -979,6 +1376,7 @@ visits: []
 
 state.customers.unshift(customer);
 state.selectedCustomerId = customer.id;
+logAudit("Ny kund (Kundläge)", `${firstName} ${lastName} (${phone})`);
 saveState();
 e.target.reset();
 renderWalletCard();
@@ -999,11 +1397,17 @@ statusEl.textContent = "";
 state.selectedCustomerId = found.id;
 saveState();
 renderWalletCard();
+
+const reminderDays = Number(state.settings.reminderDays) || 28;
+if (daysSince(found.lastVisit) >= reminderDays) {
+playSoftChime();
+}
 }
 
 function renderWalletCard() {
 const target = Number(state.settings.targetStamps) || 10;
 const pct = Number(state.settings.discountPct) || 50;
+const reminderDays = Number(state.settings.reminderDays) || 28;
 const t = i18n[state.lang] || i18n.sv;
 const customer = state.customers.find(c => c.id === state.selectedCustomerId) || null;
 
@@ -1015,6 +1419,9 @@ document.getElementById("walletHolderName").textContent = customer
 document.getElementById("walletHolderContact").textContent = customer
 ? `${customer.phone} • ${customer.email}`
 : "—";
+
+const isDueFourWeeks = Boolean(customer && daysSince(customer.lastVisit) >= reminderDays);
+document.getElementById("fourWeekAlert").classList.toggle("show", isDueFourWeeks);
 
 const grid = document.getElementById("stampsGrid");
 grid.innerHTML = "";
@@ -1049,6 +1456,7 @@ btn.textContent = t.copied;
 setTimeout(() => { btn.textContent = t.copy; }, 1400);
 }
 
+/* OWNER CUSTOMER & VISIT MANAGEMENT */
 function toggleOwnerAddForm() {
 closeVisitForm();
 document.getElementById("editCustomerId").value = "";
@@ -1069,6 +1477,7 @@ function openVisitForm(id) {
 const c = state.customers.find(x => x.id === id);
 if (!c) return;
 closeOwnerForm();
+populateStaffDropdowns();
 document.getElementById("visitCustomerId").value = c.id;
 document.getElementById("visitFormTitle").textContent =
 `Registrera besök — ${c.firstName} ${c.lastName}`;
@@ -1103,6 +1512,8 @@ const serviceLabel = selectedService === "Annat" && customNote
 ? `${selectedService} (${customNote})`
 : selectedService;
 const amount = Math.max(0, Number(document.getElementById("visitAmount").value) || 0);
+const staffName = document.getElementById("visitStaffSelect").value || "Alan";
+const paymentMethod = document.getElementById("visitPaymentMethod").value || "Swish";
 const addStampFlag = document.getElementById("visitAddStamp").checked;
 const target = Number(state.settings.targetStamps) || 10;
 
@@ -1111,7 +1522,9 @@ c.visits.unshift({
 id: "V-" + Date.now() + "-" + Math.floor(Math.random() * 100),
 date: new Date().toISOString(),
 service: serviceLabel,
-amount
+amount,
+staff: staffName,
+paymentMethod
 });
 
 c.lastVisit = new Date().toISOString();
@@ -1128,20 +1541,21 @@ if (!state.expandedHistoryIds.includes(c.id)) {
 state.expandedHistoryIds.push(c.id);
 }
 
+logAudit("Besök registrerat", `${c.firstName} ${c.lastName}: ${serviceLabel}, ${amount} kr (${paymentMethod}), Frisör: ${staffName}`);
 saveState();
 closeVisitForm();
-renderOwnerStats();
-renderOwnerCustomers();
+renderAllOwnerViews();
 renderWalletCard();
 }
 
 function deleteVisit(customerId, visitId) {
 const c = state.customers.find(x => x.id === customerId);
 if (!c || !Array.isArray(c.visits)) return;
+const targetVisit = c.visits.find(v => v.id === visitId);
 c.visits = c.visits.filter(v => v.id !== visitId);
+logAudit("Besök raderat", `${c.firstName} ${c.lastName}: ${targetVisit?.service || ""} (${targetVisit?.amount || 0} kr)`);
 saveState();
-renderOwnerStats();
-renderOwnerCustomers();
+renderAllOwnerViews();
 }
 
 function toggleHistory(customerId) {
@@ -1186,10 +1600,12 @@ c.firstName = firstName;
 c.lastName = lastName;
 c.phone = phone;
 c.email = email;
+logAudit("Kund redigerad", `${firstName} ${lastName} (${phone})`);
 }
 } else {
 const stamps = addInitial ? 1 : 0;
 const nowIso = new Date().toISOString();
+const defaultStaff = state.staff[0]?.name || "Alan";
 const c = {
 id: "HAM-" + Math.floor(1000 + Math.random() * 9000),
 firstName,
@@ -1201,39 +1617,41 @@ discountCode: stamps >= target ? generateDiscountCode() : "",
 discountUsed: false,
 lastVisit: nowIso,
 visits: addInitial
-? [{ id: "V-" + Date.now(), date: nowIso, service: "Klippning", amount: 0 }]
+? [{ id: "V-" + Date.now(), date: nowIso, service: "Klippning", amount: 0, staff: defaultStaff, paymentMethod: "Swish" }]
 : []
 };
 state.customers.unshift(c);
+logAudit("Ny kund (Ägarpanel)", `${firstName} ${lastName} (${phone})`);
 }
 
 saveState();
 closeOwnerForm();
-renderOwnerStats();
-renderOwnerCustomers();
+renderAllOwnerViews();
 renderWalletCard();
 }
 
 function redeemDiscountAndReset(id) {
 const c = state.customers.find(x => x.id === id);
 if (!c) return;
+const oldCode = c.discountCode;
 c.stamps = 0;
 c.discountCode = "";
 c.discountUsed = false;
 c.lastVisit = new Date().toISOString();
+logAudit("50% Rabatt inlöst", `${c.firstName} ${c.lastName} (Kod: ${oldCode}) — kort nollställt`);
 saveState();
-renderOwnerStats();
-renderOwnerCustomers();
+renderAllOwnerViews();
 renderWalletCard();
 }
 
 function deleteCustomer(id) {
+const c = state.customers.find(x => x.id === id);
 state.customers = state.customers.filter(x => x.id !== id);
 if (state.selectedCustomerId === id) state.selectedCustomerId = null;
 state.expandedHistoryIds = state.expandedHistoryIds.filter(x => x !== id);
+if (c) logAudit("Kund borttagen", `${c.firstName} ${c.lastName} (${c.phone})`);
 saveState();
-renderOwnerStats();
-renderOwnerCustomers();
+renderAllOwnerViews();
 renderWalletCard();
 }
 
@@ -1250,9 +1668,10 @@ renderOwnerCustomers();
 
 function renderOwnerStats() {
 const target = Number(state.settings.targetStamps) || 10;
+const reminderDays = Number(state.settings.reminderDays) || 28;
 const total = state.customers.length;
 const ready = state.customers.filter(c => Number(c.stamps || 0) >= target).length;
-const remind = state.customers.filter(c => daysSince(c.lastVisit) >= 14).length;
+const remind = state.customers.filter(c => daysSince(c.lastVisit) >= reminderDays).length;
 const revenue = state.customers.reduce((sum, c) => sum + getCustomerTotalPaid(c), 0);
 
 document.getElementById("statTotal").textContent = total;
@@ -1265,18 +1684,22 @@ function renderOwnerCustomers() {
 const q = normalizeContact(document.getElementById("ownerSearch").value);
 const target = Number(state.settings.targetStamps) || 10;
 const pct = Number(state.settings.discountPct) || 50;
+const reminderDays = Number(state.settings.reminderDays) || 28;
 
 let list = state.customers.slice();
 if (state.currentFilter === "ready") {
 list = list.filter(c => Number(c.stamps || 0) >= target);
 } else if (state.currentFilter === "remind") {
-list = list.filter(c => daysSince(c.lastVisit) >= 14);
+list = list.filter(c => daysSince(c.lastVisit) >= reminderDays);
 }
 
 if (q) {
 list = list.filter(c => {
 const visitMatch = Array.isArray(c.visits) &&
-c.visits.some(v => normalizeContact(v.service).includes(q));
+c.visits.some(v =>
+normalizeContact(v.service).includes(q) ||
+normalizeContact(v.staff).includes(q)
+);
 return (
 normalizeContact(`${c.firstName} ${c.lastName}`).includes(q) ||
 normalizeContact(c.phone).includes(q) ||
@@ -1296,14 +1719,15 @@ return;
 container.innerHTML = list.map(c => {
 const isReady = Number(c.stamps || 0) >= target;
 const d = daysSince(c.lastVisit);
+const dueFourWeeks = d >= reminderDays;
 const visits = Array.isArray(c.visits) ? c.visits : [];
 const totalPaid = getCustomerTotalPaid(c);
 const lastService = visits[0]?.service ? ` • Senast: ${visits[0].service}` : "";
 const isExpanded = state.expandedHistoryIds.includes(c.id);
 
 return `
-<div class="customer-item">
-<div class="customer-top">
+<div class="list-item">
+<div class="item-top">
 <div>
 <strong>${c.firstName} ${c.lastName}</strong>
 <div style="font-size:0.84rem; color:var(--muted);">${c.phone} • ${c.email}</div>
@@ -1314,6 +1738,7 @@ Betalt totalt: <strong>${totalPaid.toLocaleString("sv-SE")} kr</strong> (${visit
 <div>
 <span class="badge">${c.stamps} / ${target}</span>
 <span class="badge">${d} dgr</span>
+${dueFourWeeks ? `<span class="badge" style="background:rgba(245,158,11,0.2); color:#fde68a;">4+ veckor</span>` : ""}
 </div>
 </div>
 ${isReady ? `
@@ -1321,11 +1746,11 @@ ${isReady ? `
 ${pct}% Rabattkod: <strong>${c.discountCode}</strong> (${c.discountUsed ? "Förbrukad" : "Giltig"})
 </div>
 ` : ""}
-<div class="customer-actions">
+<div class="item-actions">
 <button class="btn-gold" onclick="openVisitForm('${c.id}')">+ Besök / Tjänst / Belopp</button>
 <button class="btn-dark" onclick="toggleHistory('${c.id}')">Historik (${visits.length})</button>
 ${isReady ? `<button class="btn-success" onclick="redeemDiscountAndReset('${c.id}')">Använd rabatt &amp; nollställ</button>` : ""}
-<button class="btn-dark" onclick="prepareReminder('${c.id}')">Påminnelse</button>
+<button class="btn-dark" onclick="prepareReminder('${c.id}')">Påminnelse (4v)</button>
 <button class="btn-dark" onclick="editCustomer('${c.id}')">Redigera</button>
 <button class="btn-danger" onclick="deleteCustomer('${c.id}')">Ta bort</button>
 </div>
@@ -1336,6 +1761,7 @@ ${visits.length ? visits.map(v => `
 <div class="visit-row">
 <span>
 <strong>${v.service || "Besök"}</strong> • ${formatDateShort(v.date)}
+• Frisör: <strong>${v.staff || "Alan"}</strong> (${v.paymentMethod || "Swish"})
 — <strong style="color:var(--gold);">${Number(v.amount || 0).toLocaleString("sv-SE")} kr</strong>
 </span>
 <button class="btn-danger" style="padding:4px 8px; font-size:0.76rem;" onclick="deleteVisit('${c.id}', '${v.id}')">✕</button>
@@ -1348,13 +1774,311 @@ ${visits.length ? visits.map(v => `
 }).join("");
 }
 
+/* BOOKINGS / CALENDAR */
+function addBooking(e) {
+e.preventDefault();
+const bk = {
+id: "BK-" + Date.now(),
+name: document.getElementById("bkName").value.trim(),
+phone: document.getElementById("bkPhone").value.trim(),
+service: document.getElementById("bkService").value,
+staff: document.getElementById("bkStaffSelect").value || "Alan",
+dateTime: document.getElementById("bkDateTime").value,
+price: Number(document.getElementById("bkPrice").value) || 0,
+status: "Bokad"
+};
+state.bookings.unshift(bk);
+logAudit("Ny bokning", `${bk.name} (${bk.service}) hos ${bk.staff} — ${bk.dateTime}`);
+saveState();
+e.target.reset();
+renderBookings();
+}
+
+function completeBooking(bookingId) {
+const bk = state.bookings.find(b => b.id === bookingId);
+if (!bk) return;
+bk.status = "Genomförd";
+
+let customer = state.customers.find(
+c => normalizeContact(c.phone) === normalizeContact(bk.phone)
+);
+const target = Number(state.settings.targetStamps) || 10;
+const nowIso = new Date().toISOString();
+
+if (!customer) {
+const parts = bk.name.split(" ");
+customer = {
+id: "HAM-" + Math.floor(1000 + Math.random() * 9000),
+firstName: parts[0] || bk.name,
+lastName: parts.slice(1).join(" ") || "Kund",
+phone: bk.phone,
+email: "kund@hairstyleam.se",
+stamps: 0,
+discountCode: "",
+discountUsed: false,
+lastVisit: nowIso,
+visits: []
+};
+state.customers.unshift(customer);
+}
+
+customer.visits.unshift({
+id: "V-" + Date.now(),
+date: nowIso,
+service: bk.service,
+amount: Number(bk.price) || 0,
+staff: bk.staff || "Alan",
+paymentMethod: "Swish"
+});
+customer.lastVisit = nowIso;
+if (customer.stamps < target) {
+customer.stamps += 1;
+if (customer.stamps >= target && !customer.discountCode) {
+customer.discountCode = generateDiscountCode();
+customer.discountUsed = false;
+}
+}
+
+logAudit("Bokning slutförd", `${bk.name} — ${bk.service} (${bk.price} kr) +1 stämpel`);
+saveState();
+renderAllOwnerViews();
+renderWalletCard();
+}
+
+function deleteBooking(bookingId) {
+state.bookings = state.bookings.filter(b => b.id !== bookingId);
+saveState();
+renderBookings();
+}
+
+function renderBookings() {
+const el = document.getElementById("bookingsList");
+if (!el) return;
+if (!state.bookings.length) {
+el.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Inga bokningar registrerade ännu.</p>`;
+return;
+}
+el.innerHTML = state.bookings.map(b => `
+<div class="list-item">
+<div class="item-top">
+<div>
+<strong>${b.name}</strong> • ${b.phone}
+<div style="font-size:0.84rem; color:var(--muted);">
+${b.service} • Frisör: <strong>${b.staff}</strong> • ${formatDateTimeShort(b.dateTime)} — <strong>${b.price} kr</strong>
+</div>
+</div>
+<span class="badge ${b.status === "Genomförd" ? "badge-success" : ""}">${b.status}</span>
+</div>
+<div class="item-actions">
+${b.status !== "Genomförd" ? `<button class="btn-success" onclick="completeBooking('${b.id}')">Slutför &amp; ge +1 stämpel</button>` : ""}
+<button class="btn-danger" onclick="deleteBooking('${b.id}')">Ta bort</button>
+</div>
+</div>
+`).join("");
+}
+
+/* STAFF & COMMISSIONS */
+function addStaffMember(e) {
+e.preventDefault();
+const name = document.getElementById("stfName").value.trim();
+const role = document.getElementById("stfRole").value.trim() || "Frisör";
+const commissionPct = Math.min(100, Math.max(0, Number(document.getElementById("stfCommission").value) || 0));
+state.staff.push({
+id: "STF-" + Date.now(),
+name,
+role,
+commissionPct
+});
+logAudit("Personal tillagd", `${name} (${role}, ${commissionPct}%)`);
+saveState();
+e.target.reset();
+populateStaffDropdowns();
+renderStaff();
+}
+
+function deleteStaffMember(id) {
+if (state.staff.length <= 1) return;
+state.staff = state.staff.filter(s => s.id !== id);
+saveState();
+populateStaffDropdowns();
+renderStaff();
+}
+
+function renderStaff() {
+const el = document.getElementById("staffList");
+if (!el) return;
+const allVisits = state.customers.flatMap(c => c.visits || []);
+
+el.innerHTML = state.staff.map(s => {
+const staffVisits = allVisits.filter(v => (v.staff || "Alan") === s.name);
+const sales = staffVisits.reduce((sum, v) => sum + (Number(v.amount) || 0), 0);
+const commissionAmount = Math.round((sales * Number(s.commissionPct || 0)) / 100);
+return `
+<div class="list-item">
+<div class="item-top">
+<div>
+<strong>${s.name}</strong> <span style="color:var(--muted); font-size:0.84rem;">(${s.role})</span>
+<div style="font-size:0.85rem; color:var(--gold); margin-top:4px;">
+Antal behandlingar: <strong>${staffVisits.length}</strong> • Omsättning: <strong>${sales.toLocaleString("sv-SE")} kr</strong> • Provision (${s.commissionPct}%): <strong>${commissionAmount.toLocaleString("sv-SE")} kr</strong>
+</div>
+</div>
+${state.staff.length > 1 ? `<button class="btn-danger" onclick="deleteStaffMember('${s.id}')">Ta bort</button>` : ""}
+</div>
+</div>
+`;
+}).join("");
+}
+
+/* FINANCE, MOMS & EXPENSES */
+function addExpense(e) {
+e.preventDefault();
+const title = document.getElementById("expTitle").value.trim();
+const amount = Math.max(1, Number(document.getElementById("expAmount").value) || 0);
+const category = document.getElementById("expCategory").value;
+state.expenses.unshift({
+id: "EXP-" + Date.now(),
+date: new Date().toISOString(),
+title,
+amount,
+category
+});
+logAudit("Utgift registrerad", `${title} — ${amount} kr (${category})`);
+saveState();
+e.target.reset();
+renderFinance();
+}
+
+function deleteExpense(id) {
+state.expenses = state.expenses.filter(x => x.id !== id);
+saveState();
+renderFinance();
+}
+
+function renderFinance() {
+const allVisits = state.customers.flatMap(c => c.visits || []);
+const now = new Date();
+const todayKey = now.toISOString().slice(0, 10);
+const monthKey = now.toISOString().slice(0, 7);
+
+const todayRev = allVisits
+.filter(v => (v.date || "").slice(0, 10) === todayKey)
+.reduce((s, v) => s + (Number(v.amount) || 0), 0);
+const monthRev = allVisits
+.filter(v => (v.date || "").slice(0, 7) === monthKey)
+.reduce((s, v) => s + (Number(v.amount) || 0), 0);
+const totalRev = allVisits.reduce((s, v) => s + (Number(v.amount) || 0), 0);
+const totalExp = state.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+const netProfit = totalRev - totalExp;
+const moms25 = Math.round(totalRev * 0.2); // 25% Swedish VAT portion of gross price
+
+const swishSum = allVisits.filter(v => (v.paymentMethod || "Swish") === "Swish").reduce((s, v) => s + (Number(v.amount) || 0), 0);
+const kortSum = allVisits.filter(v => v.paymentMethod === "Kort").reduce((s, v) => s + (Number(v.amount) || 0), 0);
+const kontantSum = allVisits.filter(v => v.paymentMethod === "Kontant").reduce((s, v) => s + (Number(v.amount) || 0), 0);
+
+document.getElementById("finToday").textContent = `${todayRev.toLocaleString("sv-SE")} kr`;
+document.getElementById("finMonth").textContent = `${monthRev.toLocaleString("sv-SE")} kr`;
+document.getElementById("finExpenses").textContent = `${totalExp.toLocaleString("sv-SE")} kr`;
+document.getElementById("finNet").textContent = `${netProfit.toLocaleString("sv-SE")} kr`;
+
+document.getElementById("financeBreakdown").innerHTML = `
+Total omsättning: <strong style="color:var(--text);">${totalRev.toLocaleString("sv-SE")} kr</strong> •
+Utgående Moms (25%): <strong style="color:var(--gold);">${moms25.toLocaleString("sv-SE")} kr</strong><br/>
+Betalsätt — Swish: <strong>${swishSum.toLocaleString("sv-SE")} kr</strong> | Kort: <strong>${kortSum.toLocaleString("sv-SE")} kr</strong> | Kontant: <strong>${kontantSum.toLocaleString("sv-SE")} kr</strong>
+`;
+
+const expEl = document.getElementById("expensesList");
+if (!state.expenses.length) {
+expEl.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">Inga utgifter registrerade ännu.</p>`;
+return;
+}
+expEl.innerHTML = state.expenses.map(x => `
+<div class="visit-row">
+<span><strong>${x.title}</strong> (${x.category}) • ${formatDateShort(x.date)} — <strong style="color:#fca5a5;">-${x.amount.toLocaleString("sv-SE")} kr</strong></span>
+<button class="btn-danger" style="padding:4px 8px; font-size:0.76rem;" onclick="deleteExpense('${x.id}')">✕</button>
+</div>
+`).join("");
+}
+
+/* INVENTORY */
+function addInventoryItem(e) {
+e.preventDefault();
+const name = document.getElementById("invName").value.trim();
+const qty = Math.max(0, Number(document.getElementById("invQty").value) || 0);
+const minQty = Math.max(0, Number(document.getElementById("invMin").value) || 0);
+state.inventory.unshift({ id: "INV-" + Date.now(), name, qty, minQty });
+logAudit("Lagervara tillagd", `${name} (${qty} st)`);
+saveState();
+e.target.reset();
+renderInventory();
+}
+
+function adjustInventory(id, delta) {
+const item = state.inventory.find(i => i.id === id);
+if (!item) return;
+item.qty = Math.max(0, Number(item.qty || 0) + delta);
+saveState();
+renderInventory();
+}
+
+function deleteInventoryItem(id) {
+state.inventory = state.inventory.filter(i => i.id !== id);
+saveState();
+renderInventory();
+}
+
+function renderInventory() {
+const el = document.getElementById("inventoryList");
+if (!el) return;
+if (!state.inventory.length) {
+el.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">Lagret är tomt.</p>`;
+return;
+}
+el.innerHTML = state.inventory.map(item => {
+const isLow = Number(item.qty) <= Number(item.minQty);
+return `
+<div class="list-item">
+<div class="item-top">
+<div>
+<strong>${item.name}</strong>
+<div style="font-size:0.84rem; color:var(--muted);">Saldo: <strong>${item.qty} st</strong> (Varningsnivå: ${item.minQty} st)</div>
+</div>
+<span class="badge ${isLow ? "badge-danger" : "badge-success"}">${isLow ? "Lågt saldo!" : "OK i lager"}</span>
+</div>
+<div class="item-actions">
+<button class="btn-dark" onclick="adjustInventory('${item.id}', -1)">-1 Förbrukad</button>
+<button class="btn-gold" onclick="adjustInventory('${item.id}', 1)">+1 Påfyllning</button>
+<button class="btn-danger" onclick="deleteInventoryItem('${item.id}')">Ta bort</button>
+</div>
+</div>
+`;
+}).join("");
+}
+
+/* AUDIT LOG */
+function renderAuditLog() {
+const el = document.getElementById("auditList");
+if (!el) return;
+if (!state.auditLog.length) {
+el.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">Inga loggade händelser ännu.</p>`;
+return;
+}
+el.innerHTML = state.auditLog.slice(0, 60).map(a => `
+<div class="visit-row">
+<span><strong style="color:var(--gold);">${a.action}</strong>: ${a.detail}</span>
+<span style="color:var(--muted); font-size:0.78rem;">${formatDateTimeShort(a.time)}</span>
+</div>
+`).join("");
+}
+
+/* REMINDERS */
 function prepareReminder(id) {
 const c = state.customers.find(x => x.id === id);
 if (!c) return;
 state.activeReminderCustomerId = c.id;
 document.getElementById("reminderTarget").textContent = `${c.firstName} ${c.lastName} (${c.phone} • ${c.email})`;
-document.getElementById("reminderText").value =
-`Hej ${c.firstName}! Dags för en ny klippning hos ${state.settings.salonName} (${state.settings.address}). Boka din tid här: ${state.settings.bookingUrl}`;
+document.getElementById("reminderText").value = buildFourWeekReminderMessage(c);
+playSoftChime();
+document.getElementById("reminderBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function copyReminderText() {
@@ -1372,11 +2096,12 @@ window.open(`https://wa.me/${phone}?text=${txt}`, "_blank", "noopener");
 function sendReminderEmail() {
 const c = state.customers.find(x => x.id === state.activeReminderCustomerId);
 const to = encodeURIComponent(c?.email || "");
-const subject = encodeURIComponent(`Bokningspåminnelse — ${state.settings.salonName}`);
+const subject = encodeURIComponent(`Dags för klippning — ${state.settings.salonName}`);
 const body = encodeURIComponent(document.getElementById("reminderText").value);
 window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
 }
 
+/* SETTINGS, CLOUD SYNC & BACKUP */
 function loadSettingsIntoForm() {
 const s = state.settings;
 document.getElementById("setSalonName").value = s.salonName;
@@ -1384,7 +2109,12 @@ document.getElementById("setAddress").value = s.address;
 document.getElementById("setBookingUrl").value = s.bookingUrl;
 document.getElementById("setTargetStamps").value = s.targetStamps;
 document.getElementById("setDiscountPct").value = s.discountPct;
+document.getElementById("setReminderDays").value = s.reminderDays || 28;
 document.getElementById("setOwnerPin").value = s.ownerPin;
+
+document.getElementById("cloudUrl").value = state.cloud?.url || "";
+document.getElementById("cloudKey").value = state.cloud?.anonKey || "";
+document.getElementById("cloudSalonId").value = state.cloud?.salonId || "hairstyle-am-sundsvall";
 }
 
 function saveSettings() {
@@ -1393,13 +2123,88 @@ state.settings.address = document.getElementById("setAddress").value.trim() || "
 state.settings.bookingUrl = document.getElementById("setBookingUrl").value.trim() || "https://www.bokadirekt.se/portal/hairstyle-a&m/20740";
 state.settings.targetStamps = Math.max(2, Number(document.getElementById("setTargetStamps").value) || 10);
 state.settings.discountPct = Math.min(100, Math.max(1, Number(document.getElementById("setDiscountPct").value) || 50));
+state.settings.reminderDays = Math.max(1, Number(document.getElementById("setReminderDays").value) || 28);
 state.settings.ownerPin = document.getElementById("setOwnerPin").value.trim() || "707025";
+logAudit("Inställningar ändrade", `${state.settings.salonName} (${state.settings.targetStamps} stämplar, ${state.settings.discountPct}%)`);
 saveState();
 applySalonBranding();
 renderWalletCard();
-renderOwnerStats();
-renderOwnerCustomers();
+renderAllOwnerViews();
 document.getElementById("settingsStatus").textContent = "Inställningar sparade!";
+}
+
+function saveCloudConfig() {
+state.cloud = {
+url: document.getElementById("cloudUrl").value.trim().replace(/\/+$/, ""),
+anonKey: document.getElementById("cloudKey").value.trim(),
+salonId: document.getElementById("cloudSalonId").value.trim() || "hairstyle-am-sundsvall"
+};
+saveState();
+document.getElementById("cloudStatus").textContent = "Molninställningar sparade.";
+}
+
+async function pushToCloud(silent = false) {
+const { url, anonKey, salonId } = state.cloud || {};
+const statusEl = document.getElementById("cloudStatus");
+if (!url || !anonKey) {
+if (!silent && statusEl) statusEl.textContent = "Ange Supabase URL och Anon Key först.";
+return;
+}
+try {
+const res = await fetch(`${url}/rest/v1/salon_state`, {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"apikey": anonKey,
+"Authorization": `Bearer ${anonKey}`,
+"Prefer": "resolution=merge-duplicates"
+},
+body: JSON.stringify([{ id: salonId, data: state }])
+});
+if (!res.ok) throw new Error("HTTP " + res.status);
+if (!silent && statusEl) statusEl.textContent = "Synkroniserad till molnet!";
+} catch (err) {
+if (!silent && statusEl) statusEl.textContent = "Kunde inte synka till molnet (kontrollera tabellen salon_state).";
+}
+}
+
+async function pullFromCloud() {
+const { url, anonKey, salonId } = state.cloud || {};
+const statusEl = document.getElementById("cloudStatus");
+if (!url || !anonKey) {
+if (statusEl) statusEl.textContent = "Ange Supabase URL och Anon Key först.";
+return;
+}
+try {
+const res = await fetch(`${url}/rest/v1/salon_state?id=eq.${encodeURIComponent(salonId)}&select=data`, {
+headers: {
+"apikey": anonKey,
+"Authorization": `Bearer ${anonKey}`
+}
+});
+if (!res.ok) throw new Error("HTTP " + res.status);
+const rows = await res.json();
+if (rows && rows[0] && rows[0].data) {
+state = {
+...structuredClone(defaultState),
+...rows[0].data,
+ownerUnlocked: true,
+cloud: state.cloud
+};
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+applyLanguage();
+applySalonBranding();
+populateStaffDropdowns();
+loadSettingsIntoForm();
+renderWalletCard();
+renderAllOwnerViews();
+if (statusEl) statusEl.textContent = "Data hämtad från molnet!";
+} else {
+if (statusEl) statusEl.textContent = "Ingen sparad data hittades i molnet för detta Salong-ID.";
+}
+} catch (err) {
+if (statusEl) statusEl.textContent = "Kunde inte hämta från molnet.";
+}
 }
 
 function exportBackup() {
@@ -1407,7 +2212,7 @@ const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/jso
 const url = URL.createObjectURL(blob);
 const a = document.createElement("a");
 a.href = url;
-a.download = `hairstyle-am-backup-${new Date().toISOString().slice(0, 10)}.json`;
+a.download = `hairstyle-am-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
 a.click();
 URL.revokeObjectURL(url);
 }
@@ -1426,17 +2231,24 @@ state = {
 ownerUnlocked: true,
 expandedHistoryIds: Array.isArray(imported.expandedHistoryIds) ? imported.expandedHistoryIds : [],
 settings: { ...defaultState.settings, ...(imported.settings || {}) },
+cloud: { ...defaultState.cloud, ...(imported.cloud || {}) },
+staff: Array.isArray(imported.staff) && imported.staff.length ? imported.staff : structuredClone(defaultState.staff),
 customers: imported.customers.map(c => ({
 ...c,
 visits: Array.isArray(c.visits) ? c.visits : []
-}))
+})),
+bookings: Array.isArray(imported.bookings) ? imported.bookings : [],
+expenses: Array.isArray(imported.expenses) ? imported.expenses : [],
+inventory: Array.isArray(imported.inventory) ? imported.inventory : structuredClone(defaultState.inventory),
+auditLog: Array.isArray(imported.auditLog) ? imported.auditLog : []
 };
+logAudit("Backup återställd", `${state.customers.length} kunder importerade`);
 saveState();
 applyLanguage();
 applySalonBranding();
+populateStaffDropdowns();
 renderWalletCard();
-renderOwnerStats();
-renderOwnerCustomers();
+renderAllOwnerViews();
 document.getElementById("settingsStatus").textContent = "Säkerhetskopia återställd!";
 }
 } catch (err) {
@@ -1450,7 +2262,7 @@ function updateStorageInfo() {
 const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || ""]).size;
 const kb = (bytes / 1024).toFixed(1);
 const el = document.getElementById("storageInfo");
-if (el) el.textContent = `Lokal lagring aktiv: ${kb} KB (${state.customers.length} kunder)`;
+if (el) el.textContent = `Lokal lagring aktiv: ${kb} KB (${state.customers.length} kunder, ${state.bookings.length} bokningar)`;
 }
 
 document.getElementById("langSelect").addEventListener("change", (e) => {
