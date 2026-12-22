@@ -2509,6 +2509,26 @@ input[type="range"]{
 (function(){
   const sb=window.supabase.createClient('https://powtcythbfsyoiirgjmc.supabase.co','sb_publishable_PWl2iNU23PmRwPSFK1ncfg_ACnrXJwp');
   window.loyalSupabase=sb;
+sb.auth.onAuthStateChange(function(ev,session){
+ if((ev==='PASSWORD_RECOVERY'||/type=(recovery|magiclink)/.test(location.hash))&&session&&!document.getElementById('lc-pw-box')){
+  var box=document.createElement('div');box.id='lc-pw-box';
+  box.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(4,40,34,.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui';
+  box.innerHTML='<div style="background:#fff;border-radius:20px;padding:28px;max-width:380px;width:100%"><h2 style="margin:0 0 8px;color:#07332b">Välj nytt lösenord</h2><input id="lc-new-pw" type="password" placeholder="Nytt lösenord" style="width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border:1px solid #ccc;border-radius:12px;font-size:16px"><input id="lc-new-pw2" type="password" placeholder="Upprepa lösenord" style="width:100%;box-sizing:border-box;padding:14px;margin-bottom:16px;border:1px solid #ccc;border-radius:12px;font-size:16px"><button id="lc-save-pw" style="width:100%;padding:15px;border:0;border-radius:12px;background:#0a7a5c;color:#fff;font-size:17px;font-weight:700">Spara lösenord</button><p id="lc-pw-msg" style="text-align:center;color:#b00;min-height:20px"></p></div>';
+  document.body.appendChild(box);
+  document.getElementById('lc-save-pw').onclick=async function(){
+   var a=document.getElementById('lc-new-pw').value,b=document.getElementById('lc-new-pw2').value,m=document.getElementById('lc-pw-msg');
+   if(a.length<8){m.textContent='Minst 8 tecken.';return}
+   if(a!==b){m.textContent='Lösenorden matchar inte.';return}
+   m.style.color='#555';m.textContent='Sparar…';
+   var r=await sb.auth.updateUser({password:a});
+   if(r.error){m.style.color='#b00';m.textContent='Länken har gått ut. Be om en ny länk.';return}
+   history.replaceState(null,'',location.pathname+location.search);
+   box.innerHTML='<div style="background:#fff;border-radius:20px;padding:28px;max-width:380px;width:100%;text-align:center"><h2 style="color:#07332b">Klart ✅</h2><p>Lösenordet är sparat.</p></div>';
+   setTimeout(function(){box.remove()},2500);
+  };
+ }
+});
+
   const origFetch=window.fetch.bind(window);
   async function handle(action,args){
     const col=args.collection;
