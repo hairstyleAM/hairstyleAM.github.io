@@ -2579,7 +2579,9 @@ sb.auth.onAuthStateChange(function(ev,session){
   };
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script><link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#06392a">
+</head>
 <body>
   <div id="root"></div>
   
@@ -2662,14 +2664,27 @@ setInterval(async function(){
    b.style.cssText='display:block;margin-top:6px;background:none;border:0;padding:0;color:#8a8f85;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;font-family:inherit';
    b.onclick=async function(){
     var starta=!ja;
-    if(starta&&'Notification' in window){
+    var sub=null;
+    if(starta){
+     if(!('serviceWorker' in navigator)||!('PushManager' in window)){alert('Spara kortet på hemskärmen först och öppna det därifrån, så kan notiser aktiveras.');return}
      var perm=await Notification.requestPermission();
      if(perm!=='granted'){alert('Notiser är blockerade i mobilen. Tillåt notiser för sidan i mobilens inställningar, eller spara kortet på hemskärmen först.');return}
+     try{
+      var reg=await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+      var key='BKSPReAEn1EWTTosShzRwJ-3CWCT17rggmS9Z_Zwvm8E9nP0QtbsHOLcJw2-NcOrlF00-3ZFG89Q5bgUcfhdnYc'.replace(/-/g,'+').replace(/_/g,'/');
+      while(key.length%4)key+='=';
+      var raw=atob(key),arr=new Uint8Array(raw.length);
+      for(var i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:arr});
+     }catch(e){alert('Det gick inte att aktivera notiser på den här mobilen. Spara kortet på hemskärmen och försök igen därifrån.');return}
+    } else {
+     try{var reg2=await navigator.serviceWorker.getRegistration('/');if(reg2){var s2=await reg2.pushManager.getSubscription();if(s2)await s2.unsubscribe()}}catch(e){}
     }
     b.disabled=true;b.textContent='Sparar…';
     try{
      var now=new Date().toISOString();
-     rec.value=Object.assign({},rec.value,{pushConsent:starta,pushConsentAt:now});
+     rec.value=Object.assign({},rec.value,{pushConsent:starta,pushConsentAt:now,pushSubscription:starta&&sub?sub.toJSON():null});
      rec.value.history=(Array.isArray(rec.value.history)?rec.value.history:[]).concat([{at:now,label:starta?'Notiser aktiverade av kunden':'Notiser avstängda av kunden'}]);
      await upd('lc_customers',rec,rec.value);draw();
     }catch(e){b.disabled=false;draw();alert('Det gick inte just nu. Försök igen.')}
