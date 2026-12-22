@@ -2599,26 +2599,31 @@ Error generating stack: `+o.message+`
 setInterval(function(){
  if(!location.hash.startsWith('#card/')||document.getElementById('lc-stop-sms'))return;
  var ps=[].slice.call(document.querySelectorAll('p'));
- var line=ps.find(function(x){return x.textContent.indexOf('SMS: Ja')>-1&&x.textContent.indexOf('Samtycke')>-1});
+ var line=ps.find(function(x){return (x.textContent.indexOf('SMS: Ja')>-1||x.textContent.indexOf('SMS: Nej')>-1)&&x.textContent.indexOf('Samtycke')>-1});
  if(!line)return;
- var b=document.createElement('button');b.id='lc-stop-sms';b.textContent='Avsluta SMS';
+ var ja=line.textContent.indexOf('SMS: Ja')>-1;
+ var b=document.createElement('button');b.id='lc-stop-sms';
+ b.textContent=ja?'Avsluta SMS':'Starta SMS igen';
  b.style.cssText='display:block;margin-top:6px;background:none;border:0;padding:0;color:#8a8f85;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;font-family:inherit';
  b.onclick=async function(){
-  if(!confirm('Vill du avsluta SMS från butiken? Ditt kort och dina stämplar finns kvar.'))return;
-  b.disabled=true;b.textContent='Avslutar…';
+  var starta=b.textContent.indexOf('Starta')>-1;
+  if(!confirm(starta?'Vill du få SMS från butiken igen?':'Vill du avsluta SMS från butiken? Ditt kort och dina stämplar finns kvar.'))return;
+  b.disabled=true;b.textContent=starta?'Startar…':'Avslutar…';
   try{
    var code=decodeURIComponent(location.hash.split('/')[1]||'');
    var sb=window.loyalSupabase;
    var r=await sb.from('app_records').select('id,value').eq('collection','lc_customers');
    var rec=(r.data||[]).find(function(x){return x.value&&x.value.customerCode===code});
    if(!rec)throw 0;
-   var v=Object.assign({},rec.value,{smsConsent:false,consentWithdrawnAt:new Date().toISOString()});
-   v.history=(Array.isArray(v.history)?v.history:[]).concat([{at:new Date().toISOString(),label:'SMS avslutat av kunden'}]);
+   var now=new Date().toISOString();
+   var v=Object.assign({},rec.value,{smsConsent:starta,consentAt:now});
+   if(starta)delete v.consentWithdrawnAt;else v.consentWithdrawnAt=now;
+   v.history=(Array.isArray(v.history)?v.history:[]).concat([{at:now,label:starta?'SMS startat igen av kunden':'SMS avslutat av kunden'}]);
    var u=await sb.from('app_records').update({value:v}).eq('collection','lc_customers').eq('id',rec.id);
    if(u.error)throw u.error;
-   line.textContent=line.textContent.replace('SMS: Ja ✓','SMS: Nej');
-   b.textContent='SMS avslutat ✓';
-  }catch(e){b.disabled=false;b.textContent='Avsluta SMS';alert('Det gick inte just nu. Försök igen.')}
+   line.childNodes[0].textContent=line.childNodes[0].textContent.replace(starta?'SMS: Nej':'SMS: Ja ✓',starta?'SMS: Ja ✓':'SMS: Nej');
+   b.disabled=false;b.textContent=starta?'Avsluta SMS':'Starta SMS igen';
+  }catch(e){b.disabled=false;b.textContent=starta?'Starta SMS igen':'Avsluta SMS';alert('Det gick inte just nu. Försök igen.')}
  };
  line.appendChild(b);
 },800);
@@ -2633,6 +2638,76 @@ document.addEventListener('click',function(e){
   setTimeout(function(){location.reload()},350);
  }
 },true);
+</script>
+
+<script>
+(function(){
+async function recs(c){var r=await window.loyalSupabase.from('app_records').select('id,value').eq('collection',c);return r.data||[]}
+async function upd(c,rec,v){var u=await window.loyalSupabase.from('app_records').update({value:v}).eq('collection',c).eq('id',rec.id);if(u.error)throw u.error}
+// Kundkort: Notiser Ja/Nej
+setInterval(async function(){
+ if(!location.hash.startsWith('#card/')||document.getElementById('lc-notis'))return;
+ var line=[].slice.call(document.querySelectorAll('p')).find(function(x){return x.textContent.indexOf('SMS:')>-1&&x.textContent.indexOf('Samtycke')>-1});
+ if(!line||!window.loyalSupabase)return;
+ var code=decodeURIComponent(location.hash.split('/')[1]||'');
+ var box=document.createElement('p');box.id='lc-notis';box.className=line.className;box.textContent='Notiser: …';
+ line.after(box);
+ try{
+  var rec=(await recs('lc_customers')).find(function(x){return x.value&&x.value.customerCode===code});
+  if(!rec){box.remove();return}
+  function draw(){
+   var ja=rec.value.pushConsent===true;
+   box.textContent='Notiser: '+(ja?'Ja ✓':'Nej');
+   var b=document.createElement('button');b.textContent=ja?'Stäng av notiser':'Aktivera notiser';
+   b.style.cssText='display:block;margin-top:6px;background:none;border:0;padding:0;color:#8a8f85;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;font-family:inherit';
+   b.onclick=async function(){
+    var starta=!ja;
+    if(starta&&'Notification' in window){
+     var perm=await Notification.requestPermission();
+     if(perm!=='granted'){alert('Notiser är blockerade i mobilen. Tillåt notiser för sidan i mobilens inställningar, eller spara kortet på hemskärmen först.');return}
+    }
+    b.disabled=true;b.textContent='Sparar…';
+    try{
+     var now=new Date().toISOString();
+     rec.value=Object.assign({},rec.value,{pushConsent:starta,pushConsentAt:now});
+     rec.value.history=(Array.isArray(rec.value.history)?rec.value.history:[]).concat([{at:now,label:starta?'Notiser aktiverade av kunden':'Notiser avstängda av kunden'}]);
+     await upd('lc_customers',rec,rec.value);draw();
+    }catch(e){b.disabled=false;draw();alert('Det gick inte just nu. Försök igen.')}
+   };
+   box.appendChild(b);
+  }
+  draw();
+ }catch(e){box.remove()}
+},900);
+// Butik: påminnelse-inställning
+setInterval(async function(){
+ if(document.getElementById('lc-reminder'))return;
+ var h=[].slice.call(document.querySelectorAll('h2')).find(function(x){return x.textContent.trim()==='Butik - Inställningar'});
+ if(!h||!window.loyalSupabase)return;
+ var card=h.parentElement;
+ var box=document.createElement('div');box.id='lc-reminder';box.style.cssText='margin-top:16px';
+ box.innerHTML='<label style="display:block;font-weight:800;color:var(--green);margin-bottom:6px">Påminnelse till kund som inte besökt butiken</label>';
+ var sel=document.createElement('select');
+ sel.style.cssText='width:100%;padding:12px;border:2px solid var(--line);border-radius:14px;font:inherit;font-weight:700;background:#fff;color:var(--green)';
+ [[0,'Av – ingen påminnelse'],[7,'Efter 1 vecka'],[14,'Efter 2 veckor'],[21,'Efter 3 veckor'],[30,'Efter 1 månad'],[60,'Efter 2 månader'],[90,'Efter 3 månader'],[180,'Efter 6 månader'],[365,'Efter 1 år']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
+ var note=document.createElement('p');note.style.cssText='margin-top:6px;font-size:13px;font-weight:600;color:var(--muted)';
+ note.textContent='Skickas en gång. Först som notis om kunden sagt Ja, annars SMS om kunden sagt Ja till SMS.';
+ box.appendChild(sel);box.appendChild(note);card.appendChild(box);
+ try{
+  var stores=await recs('lc_stores');
+  var body=document.body.innerText;
+  var rec=stores.filter(function(s){return s.value&&s.value.name&&body.indexOf(s.value.name)>-1}).sort(function(a,b){return b.value.name.length-a.value.name.length})[0];
+  if(!rec){note.textContent='Kunde inte hitta butiken just nu.';return}
+  sel.value=String(rec.value.reminderDays||0);
+  sel.onchange=async function(){
+   sel.disabled=true;
+   try{rec.value=Object.assign({},rec.value,{reminderDays:Number(sel.value)});await upd('lc_stores',rec,rec.value);note.textContent='✓ Sparat för '+rec.value.name+'. Skickas en gång, först som notis, annars SMS.'}
+   catch(e){alert('Det gick inte att spara. Försök igen.')}
+   sel.disabled=false;
+  };
+ }catch(e){}
+},900);
+})();
 </script>
 </body>
 </html>
