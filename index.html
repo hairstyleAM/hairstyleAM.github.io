@@ -2666,8 +2666,8 @@ setInterval(async function(){
     var starta=!ja;
     var sub=null;
     if(starta){
-     if(!('serviceWorker' in navigator)||!('PushManager' in window)){alert('Spara kortet på hemskärmen först och öppna det därifrån, så kan notiser aktiveras.');return}
-     var perm=await Notification.requestPermission();
+     if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){alert('På iPhone fungerar notiser bara från kortet på hemskärmen. Spara kortet på hemskärmen, öppna det därifrån och tryck på Aktivera notiser igen.');return}
+     var perm='denied';try{perm=await Notification.requestPermission()}catch(e){}
      if(perm!=='granted'){alert('Notiser är blockerade i mobilen. Tillåt notiser för sidan i mobilens inställningar, eller spara kortet på hemskärmen först.');return}
      try{
       var reg=await navigator.serviceWorker.register('/sw.js');
@@ -2676,15 +2676,16 @@ setInterval(async function(){
       while(key.length%4)key+='=';
       var raw=atob(key),arr=new Uint8Array(raw.length);
       for(var i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
-      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:arr});
+      sub=await reg.pushManager.getSubscription();
+      if(!sub){try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:arr})}catch(e1){var oldSub=await reg.pushManager.getSubscription();if(oldSub)await oldSub.unsubscribe();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:arr})}}
      }catch(e){alert('Det gick inte att aktivera notiser på den här mobilen. Spara kortet på hemskärmen och försök igen därifrån.');return}
     } else {
-     try{var reg2=await navigator.serviceWorker.getRegistration('/');if(reg2){var s2=await reg2.pushManager.getSubscription();if(s2)await s2.unsubscribe()}}catch(e){}
+     try{var reg2=await navigator.serviceWorker.getRegistration('/');if(reg2){sub=await reg2.pushManager.getSubscription()}}catch(e){}
     }
     b.disabled=true;b.textContent='Sparar…';
     try{
      var now=new Date().toISOString();
-     rec.value=Object.assign({},rec.value,{pushConsent:starta,pushConsentAt:now,pushSubscription:starta&&sub?sub.toJSON():null});
+     rec.value=Object.assign({},rec.value,{pushConsent:starta,pushConsentAt:now,pushSubscription:sub?sub.toJSON():(rec.value.pushSubscription||null)});
      rec.value.history=(Array.isArray(rec.value.history)?rec.value.history:[]).concat([{at:now,label:starta?'Notiser aktiverade av kunden':'Notiser avstängda av kunden'}]);
      await upd('lc_customers',rec,rec.value);draw();
     }catch(e){b.disabled=false;draw();alert('Det gick inte just nu. Försök igen.')}
