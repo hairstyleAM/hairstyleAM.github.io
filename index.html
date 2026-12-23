@@ -2765,5 +2765,44 @@ setInterval(function(){
  });
 },800);
 </script>
+<script>
+(function(){
+  function addLink(pwId,emailId){
+    var pw=document.getElementById(pwId);
+    if(!pw||document.getElementById(pwId+'-forgot'))return;
+    var wrap=document.createElement('div');
+    wrap.id=pwId+'-forgot';
+    wrap.style.cssText='margin-top:8px;text-align:right';
+    var a=document.createElement('a');
+    a.href='#';a.textContent='Glömt lösenord?';
+    a.style.cssText='font-size:14px;font-weight:700;color:var(--green,#07332b);text-decoration:underline;cursor:pointer';
+    var msg=document.createElement('p');
+    msg.style.cssText='margin:8px 0 0;font-size:14px;font-weight:700;text-align:left;display:none';
+    a.addEventListener('click',async function(ev){
+      ev.preventDefault();
+      var em=document.getElementById(emailId);
+      var email=em?em.value.trim().toLowerCase():'';
+      msg.style.display='block';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.style.color='#b91c1c';msg.textContent='Skriv din e-postadress först, tryck sedan på Glömt lösenord? igen.';if(em)em.focus();return;}
+      a.textContent='Skickar…';
+      try{
+        var res=await window.loyalSupabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+        if(res.error)throw res.error;
+        msg.style.color='var(--green,#07332b)';
+        msg.textContent='Klart! Vi har skickat en länk till '+email+'. Öppna mejlet och välj ett nytt lösenord.';
+      }catch(err){
+        msg.style.color='#b91c1c';
+        msg.textContent='Det gick inte att skicka just nu. Vänta en stund och försök igen.';
+      }
+      a.textContent='Glömt lösenord?';
+    });
+    wrap.appendChild(a);wrap.appendChild(msg);
+    pw.parentNode.appendChild(wrap);
+  }
+  function scan(){addLink('scan-password','scan-email');addLink('login-password','login-email');}
+  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+  scan();
+})();
+</script>
 </body>
 </html>
