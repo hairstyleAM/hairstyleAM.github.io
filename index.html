@@ -2725,5 +2725,45 @@ setInterval(async function(){
 },900);
 })();
 </script>
+<script>
+setInterval(function(){
+ if(location.hash.startsWith('#card/'))return;
+ var ps=[].slice.call(document.querySelectorAll('p'));
+ ps.forEach(function(line){
+  var t=line.textContent.trim();
+  if(!/^SMS: (Ja \u2713|Nej)$/.test(t))return;
+  if(line.querySelector('.lc-andra-sms'))return;
+  var b=document.createElement('button');b.className='lc-andra-sms';b.type='button';
+  b.textContent='\u00c4ndra SMS';
+  b.style.cssText='margin-left:8px;background:#fff;border:2px solid var(--line,#e3e7df);border-radius:999px;padding:2px 10px;color:var(--green,#14532d);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;vertical-align:middle';
+  b.onclick=async function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   var el=line,code='',phone='';
+   for(var i=0;i<7&&el;i++){var tx=el.textContent||'';var m=tx.match(/LC-\d+/);if(m&&tx.length<900){code=m[0];var pm=tx.match(/0\d[\d ]{7,}\d/);if(pm)phone=pm[0].replace(/\D/g,'');break}el=el.parentElement}
+   if(!code){alert('Kunden hittades inte. Ladda om sidan och f\u00f6rs\u00f6k igen.');return}
+   var jaNu=line.textContent.indexOf('SMS: Ja')>-1;
+   if(!confirm(jaNu?'Kunden har bett i kassan att sluta f\u00e5 SMS. St\u00e4ng av SMS f\u00f6r '+code+'?':'Kunden har bett i kassan att b\u00f6rja f\u00e5 SMS. Sl\u00e5 p\u00e5 SMS f\u00f6r '+code+'?'))return;
+   b.disabled=true;b.textContent='Sparar\u2026';
+   try{
+    var sb=window.loyalSupabase;if(!sb)throw 0;
+    var r=await sb.from('app_records').select('id,value').eq('collection','lc_customers');
+    var cands=(r.data||[]).filter(function(x){return x.value&&x.value.customerCode===code});
+    var rec=cands.length===1?cands[0]:cands.find(function(x){return phone&&(x.value.phone||'').replace(/\D/g,'').endsWith(phone.slice(-9))});
+    if(!rec)throw 0;
+    var starta=!(rec.value.smsConsent===true);
+    var now=new Date().toISOString();
+    var v=Object.assign({},rec.value,{smsConsent:starta,consentAt:now,consentSource:'\u00c4ndrat i kassan p\u00e5 kundens beg\u00e4ran'});
+    if(starta)delete v.consentWithdrawnAt;else v.consentWithdrawnAt=now;
+    v.history=(Array.isArray(v.history)?v.history:[]).concat([{at:now,storeId:rec.value.storeId,label:'SMS \u00e4ndrat i kassan p\u00e5 kundens beg\u00e4ran: '+(starta?'Ja \u2713':'Nej')}]);
+    var u=await sb.from('app_records').update({value:v}).eq('collection','lc_customers').eq('id',rec.id);
+    if(u.error)throw u.error;
+    line.childNodes[0].textContent=starta?'SMS: Ja \u2713':'SMS: Nej';
+    b.disabled=false;b.textContent='\u00c4ndra SMS';
+   }catch(e){b.disabled=false;b.textContent='\u00c4ndra SMS';alert('Det gick inte just nu. F\u00f6rs\u00f6k igen.')}
+  };
+  line.appendChild(b);
+ });
+},800);
+</script>
 </body>
 </html>
