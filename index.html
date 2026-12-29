@@ -2539,8 +2539,11 @@ sb.auth.onAuthStateChange(function(ev,session){
     else if(m=h.match(/^#personal-inbjudan\/(.+)$/i)){kind='invite';key=decodeURIComponent(m[1])}
     else if(m=h.match(/^#(?:join|butik|scan)\/(.+)$/i)){kind='store';key=decodeURIComponent(m[1])}
     const ck=kind+':'+key;
-    if(!lcBundleCache[ck]){const {data,error}=await sb.rpc('lc_public_bundle',{p_kind:kind,p_key:key});if(error)throw error;lcBundleCache[ck]=data||{}}
-    return lcBundleCache[ck];
+    const hit=lcBundleCache[ck];
+    if(hit&&Date.now()-hit.t<2000)return hit.data;
+    const {data,error}=await sb.rpc('lc_public_bundle',{p_kind:kind,p_key:key});if(error)throw error;
+    lcBundleCache[ck]={t:Date.now(),data:data||{}};
+    return lcBundleCache[ck].data;
   }
   async function handle(action,args){
     const col=args.collection;
