@@ -2530,14 +2530,32 @@ sb.auth.onAuthStateChange(function(ev,session){
 });
 
   const origFetch=window.fetch.bind(window);
+
+  let lcBundleCache={};
+  async function lcSessionUser(){try{const {data}=await sb.auth.getSession();return data&&data.session?data.session.user:null}catch(e){return null}}
+  async function lcBundle(){
+    const h=location.hash||'';let kind='none',key='';
+    let m=h.match(/^#card\/(.+)$/i);if(m){kind='card';key=decodeURIComponent(m[1])}
+    else if(m=h.match(/^#personal-inbjudan\/(.+)$/i)){kind='invite';key=decodeURIComponent(m[1])}
+    else if(m=h.match(/^#(?:join|butik|scan)\/(.+)$/i)){kind='store';key=decodeURIComponent(m[1])}
+    const ck=kind+':'+key;
+    if(!lcBundleCache[ck]){const {data,error}=await sb.rpc('lc_public_bundle',{p_kind:kind,p_key:key});if(error)throw error;lcBundleCache[ck]=data||{}}
+    return lcBundleCache[ck];
+  }
   async function handle(action,args){
     const col=args.collection;
     if(action==='records.list'){
+      const user=await lcSessionUser();
+      if(!user){const b=await lcBundle();return {records:b[col]||[]};}
       const {data,error}=await sb.from('app_records').select('id,value').eq('collection',col).order('created_at');
       if(error)throw error;
       return {records:data||[]};
     }
     if(action==='records.create'){
+      const user0=await lcSessionUser();
+      if(!user0&&col==='lc_customers'){const {data,error}=await sb.rpc('lc_public_join',{p_value:args.value});if(error)throw error;lcBundleCache={};return data;}
+      if(!user0&&col==='lc_super_admin_demo'){return {id:'demo-'+Math.random().toString(36).slice(2),value:args.value};}
+      if(!user0&&!['loyal_customers_state','lc_events'].includes(col)){throw new Error('Logga in först.');}
       if(args.idempotency_key){
         const ex=await sb.from('app_records').select('id,value').eq('idempotency_key',args.idempotency_key).maybeSingle();
         if(ex.data)return ex.data;
@@ -2548,11 +2566,15 @@ sb.auth.onAuthStateChange(function(ev,session){
       return data;
     }
     if(action==='records.replace'||action==='records.put'){
+      const user1=await lcSessionUser();
+      if(!user1&&col==='lc_customers'){const v=args.value||{};const {data,error}=await sb.rpc('lc_public_consent',{p_code:v.customerCode,p_patch:{smsConsent:v.smsConsent,pushConsent:v.pushConsent,pushSubscription:v.pushSubscription,consentAt:v.consentAt,consentWithdrawnAt:v.consentWithdrawnAt,pushConsentAt:v.pushConsentAt}});if(error)throw error;lcBundleCache={};return data;}
+      if(!user1){throw new Error('Logga in först.');}
       const {data,error}=await sb.from('app_records').update({value:args.value}).eq('collection',col).eq('id',args.id).select('id,value').single();
       if(error)throw error;
       return data;
     }
     if(action==='records.delete'){
+      const user2=await lcSessionUser();if(!user2)throw new Error('Logga in först.');
       const {error}=await sb.from('app_records').delete().eq('collection',col).eq('id',args.id);
       if(error)throw error;
       return {deleted:true};
@@ -2614,14 +2636,10 @@ setInterval(function(){
   try{
    var code=decodeURIComponent(location.hash.split('/')[1]||'');
    var sb=window.loyalSupabase;
-   var r=await sb.from('app_records').select('id,value').eq('collection','lc_customers');
-   var rec=(r.data||[]).find(function(x){return x.value&&x.value.customerCode===code});
-   if(!rec)throw 0;
    var now=new Date().toISOString();
-   var v=Object.assign({},rec.value,{smsConsent:starta,consentAt:now});
-   if(starta)delete v.consentWithdrawnAt;else v.consentWithdrawnAt=now;
-   v.history=(Array.isArray(v.history)?v.history:[]).concat([{at:now,label:starta?'SMS startat igen av kunden':'SMS avslutat av kunden'}]);
-   var u=await sb.from('app_records').update({value:v}).eq('collection','lc_customers').eq('id',rec.id);
+   var patch={smsConsent:starta,consentAt:now,historyLabel:starta?'SMS startat igen av kunden':'SMS avslutat av kunden'};
+   if(!starta)patch.consentWithdrawnAt=now;
+   var u=await sb.rpc('lc_public_consent',{p_code:code,p_patch:patch});
    if(u.error)throw u.error;
    line.childNodes[0].textContent=line.childNodes[0].textContent.replace(starta?'SMS: Nej':'SMS: Ja ✓',starta?'SMS: Ja ✓':'SMS: Nej');
    b.disabled=false;b.textContent=starta?'Avsluta SMS':'Starta SMS igen';
@@ -2644,8 +2662,8 @@ document.addEventListener('click',function(e){
 
 <script>
 (function(){
-async function recs(c){var r=await window.loyalSupabase.from('app_records').select('id,value').eq('collection',c);return r.data||[]}
-async function upd(c,rec,v){var u=await window.loyalSupabase.from('app_records').update({value:v}).eq('collection',c).eq('id',rec.id);if(u.error)throw u.error}
+async function recs(c){var sb=window.loyalSupabase;var ses=await sb.auth.getSession();if(!(ses.data&&ses.data.session)&&location.hash.startsWith('#card/')){var code=decodeURIComponent(location.hash.split('/')[1]||'');var b=await sb.rpc('lc_public_bundle',{p_kind:'card',p_key:code});return (b.data&&b.data[c])||[]}var r=await sb.from('app_records').select('id,value').eq('collection',c);return r.data||[]}
+async function upd(c,rec,v){var sb=window.loyalSupabase;var ses=await sb.auth.getSession();if(!(ses.data&&ses.data.session)&&c==='lc_customers'){var hist=Array.isArray(v.history)&&v.history.length?v.history[v.history.length-1].label:null;var u2=await sb.rpc('lc_public_consent',{p_code:v.customerCode,p_patch:{smsConsent:v.smsConsent,pushConsent:v.pushConsent,pushSubscription:v.pushSubscription,consentAt:v.consentAt,consentWithdrawnAt:v.consentWithdrawnAt,pushConsentAt:v.pushConsentAt,historyLabel:hist}});if(u2.error)throw u2.error;return}var u=await sb.from('app_records').update({value:v}).eq('collection',c).eq('id',rec.id);if(u.error)throw u.error}
 // Kundkort: Notiser Ja/Nej
 setInterval(async function(){
  if(!location.hash.startsWith('#card/')||document.getElementById('lc-notis'))return;
