@@ -2558,7 +2558,8 @@ sb.auth.onAuthStateChange(function(ev,session){
       const user0=await lcSessionUser();
       if(!user0&&col==='lc_customers'){const {data,error}=await sb.rpc('lc_public_join',{p_value:args.value});if(error)throw error;lcBundleCache={};return data;}
       if(!user0&&col==='lc_super_admin_demo'){return {id:'demo-'+Math.random().toString(36).slice(2),value:args.value};}
-      if(!user0&&!['loyal_customers_state','lc_events'].includes(col)){throw new Error('Logga in först.');}
+      if(!user0&&['loyal_customers_state','lc_events'].includes(col)){const {data,error}=await sb.rpc('lc_public_state_insert',{p_collection:col,p_value:args.value,p_idempotency_key:args.idempotency_key||null});if(error)throw error;return data;}
+       if(!user0){throw new Error('Logga in först.');}
       if(args.idempotency_key){
         const ex=await sb.from('app_records').select('id,value').eq('idempotency_key',args.idempotency_key).maybeSingle();
         if(ex.data)return ex.data;
@@ -2583,6 +2584,7 @@ sb.auth.onAuthStateChange(function(ev,session){
       return {deleted:true};
     }
     if(action==='records.get'){
+      const user3=await lcSessionUser();if(!user3)throw new Error('Logga in först.');
       const {data,error}=await sb.from('app_records').select('id,value').eq('collection',col).eq('id',args.id).maybeSingle();
       if(error)throw error;
       return data;
